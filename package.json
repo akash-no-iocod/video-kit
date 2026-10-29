@@ -5,13 +5,14 @@
   "scripts": {
     "studio": "tsx scripts/audio-index.ts && remotion studio",
     "render": "node scripts/render.mjs",
-    "still": "remotion still",
+    "still": "tsx scripts/audio-index.ts && remotion still",
     "tts": "tsx scripts/tts.ts",
     "script": "tsx scripts/script.ts",
     "split": "tsx scripts/split.ts",
     "capture": "tsx scripts/capture.ts",
     "audio:index": "tsx scripts/audio-index.ts",
-    "new": "tsx scripts/new.ts"
+    "new": "tsx scripts/new.ts",
+    "postinstall": "playwright-core install chromium"
   },
   "dependencies": {
     "@remotion/cli": "4.0.539",
@@ -27,5 +28,8 @@
     "qrcode": "^1.5.4",
     "tsx": "^4.20.6",
     "typescript": "5.9.3"
+  },
+  "engines": {
+    "node": ">=20.11"
   }
 }

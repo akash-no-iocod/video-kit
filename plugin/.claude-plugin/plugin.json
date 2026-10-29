@@ -1,13 +1,10 @@
 {
   "$schema": "https://anthropic.com/claude-code/plugin.schema.json",
   "name": "feature-video",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Make product tutorial and feature videos with the Remotion video kit at ~/video-kit: script, capture, voiceover, stills and the final MP4.",
   "author": {
     "name": "noakash",
     "email": "noakash@ymail.com"
-  },
-  "skills": [
-    "./skills/feature-video"
-  ]
+  }
 }

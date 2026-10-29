@@ -6,9 +6,14 @@ skill (in `plugin/`, see "Setup") drives the whole flow.
 
 ## Setup
 
+Needs Node 20.11 or later and ffmpeg (`brew install ffmpeg`). `npm install` also downloads the
+Chromium that captures use.
+
     git clone https://github.com/akash-no-iocod/video-kit.git ~/video-kit
     cd ~/video-kit && npm install
-    cp .env.example .env        # add your own GEMINI_API_KEY, or use AI Studio for voices
+    cp .env.example .env
+
+Put your own `GEMINI_API_KEY` in `.env`, or leave it out and make voices in AI Studio.
 
 Then install the skill in Claude Code (the repo is private: your GitHub login needs access):
 
@@ -19,9 +24,21 @@ or, on older versions:
     /plugin marketplace add akash-no-iocod/video-kit
     /plugin install feature-video@video-kit
 
+If you had the skill as a plain folder before, remove it, or `/feature-video` keeps opening the
+old copy: `rm -rf ~/.claude/skills/feature-video`.
+
 Ask Claude for a video of a feature from any project, or run the skill by name. The skill
-expects the kit at `~/video-kit`. Changes to the skill go in `plugin/skills/feature-video/`;
-bump `version` in `plugin/.claude-plugin/plugin.json` so teammates get the update.
+expects the kit at `~/video-kit`; if yours is elsewhere, set `VIDEO_KIT` to its folder in your
+shell profile. The skill pulls the kit before each video, so the two stay in step.
+
+### Updating the skill
+
+Changes to the skill go in `plugin/skills/feature-video/`. Bump `version` in
+`plugin/.claude-plugin/plugin.json` with every change, or nobody gets it. Teammates are not
+updated automatically; they run:
+
+    /plugin marketplace update video-kit
+    /plugin update feature-video@video-kit
 
 ## Commands
 
@@ -32,7 +49,7 @@ bump `version` in `plugin/.claude-plugin/plugin.json` so teammates get the updat
     npm run split -- <id> <take.wav> [--only a,b] [--cuts t1,t2]    cut an AI Studio take into lines
     npm run studio                                                  preview at http://localhost:3000
     npm run render -- <id>                                          out/<id>.mp4
-    npx remotion still <id>--<scene> out/x.png --frame=60           one scene, one frame
+    npm run still -- <id>--<scene> out/x.png --frame=60             one scene, one frame
     npm run audio:index [-- <id>]                                   after copying clips in by hand
 
 ## Flow
@@ -41,9 +58,10 @@ bump `version` in `plugin/.claude-plugin/plugin.json` so teammates get the updat
 2. `capture.ts` lists the click path; each `{ shot, targets }` step saves a 2x PNG and a JSON
    with the box of every target, so scenes point at buttons without measuring anything.
    `replace` / `blur` / `hide` scrub private data before each shot. Logins are saved per host
-   in `.auth/` (git-ignored); the person signs in themselves with `--login`.
+   in `.auth/` (git-ignored); the person signs in themselves with `--login` and closes the
+   window when done. A failed step leaves a scrubbed screenshot in `out/capture-<id>/`.
 3. The storyboard lists scenes in order. Prefer the kit scenes: `ChapterCard` (Arcade-style
-   intro and outro: title, line and button on the left, the screen as a card on the right over
+   intro and outro: title, subtitle and button on the left, the screen as a card on the right over
    a blurred backdrop), `Checklist`, `BrowserSteps` (captured screens, cursor, clicks, zoom),
    `PhoneSteps` (phone screenshots, taps), `LogoOutro` (Arcade-style closing logo build-up:
    arcs spin in, the word wipes in behind a bar that drops into the dot; needs the brand's
@@ -107,6 +125,8 @@ are kept unless `--force`.
   silent. The scripts check every clip's loudness.
 - Keep original takes in `audio-src/`.
 - Scrub real phone numbers, emails and names; use 555 numbers in rebuilt screens.
+- Screen recordings: export frames at 30fps (`-vf fps=30`) and play them with
+  `recFrame(dir, frame, count)` so a scene longer than the clip holds the last frame.
 - Say each instruction once.
 
 Remotion is free for individuals and small teams; larger companies need a company license
@@ -114,8 +134,9 @@ Remotion is free for individuals and small teams; larger companies need a compan
 
 ## Finished videos
 
-The repo holds the kit and one small example (`videos/kit-demo`). A finished video's folders
+The repo holds the kit and one small example (`videos/kit-demo`). A video's folders
 (`videos/<id>/` and `public/videos/<id>/`, with its captures, recordings and takes) can hold
-private screens, so keep them outside the repo once the MP4 is delivered: move both folders
-somewhere else and remove the video's line from `videos/index.ts`. To work on one again, move
+private screens, so `.gitignore` keeps every video but the demo out of git. Do not commit its
+line in `videos/index.ts` either. Once the MP4 is delivered, move both folders somewhere else
+and remove the video's line from `videos/index.ts`. To work on one again, move
 both folders back to the same places and add the line back.

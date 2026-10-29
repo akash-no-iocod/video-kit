@@ -48,5 +48,8 @@ export function Browser({ width, framing, layers, style, children, overlay, titl
   )
 }
 
-// Frame n of a recording exported as numbered JPEGs (f0001.jpg...) in `dir` under public/.
-export const recFrame = (dir: string, n: number) => `${dir}/f${String(Math.max(1, Math.round(n))).padStart(4, '0')}.jpg`
+// Frame n of a recording exported as numbered JPEGs (f0001.jpg...) at 30fps in `dir` under
+// public/. `count` is how many frames there are: past the end, the last one holds (a scene
+// stretched by its voice lines would otherwise ask for frames that do not exist).
+export const recFrame = (dir: string, n: number, count = Number.POSITIVE_INFINITY) =>
+  `${dir}/f${String(Math.min(count, Math.max(1, Math.round(n)))).padStart(4, '0')}.jpg`

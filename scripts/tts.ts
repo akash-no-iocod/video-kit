@@ -1,14 +1,15 @@
 // Generate the voiceover with Gemini text-to-speech: one WAV per storyboard line.
 //
 //   npm run tts -- <video-id>                 new and changed lines only
-//   npm run tts -- <video-id> --only a,b      just these lines
+//   npm run tts -- <video-id> --only a,b      just these lines (recorded takes still kept)
 //   npm run tts -- <video-id> --force         regenerate everything, recorded takes included
 //   npm run tts -- <video-id> --dry           list what would be generated
 //
 // Needs GEMINI_API_KEY in .env. Raw API output is kept in videos/<id>/audio-src/tts/; the
 // cleaned clip (silence trimmed, loudness matched) goes to public/videos/<id>/audio/<line>.wav.
 // A clip that is already there but was not made by this script (a hand-recorded take) is left
-// alone unless --force.
+// alone unless --force, with or without --only. Requests are paced for the free tier (about 3 a
+// minute); set GEMINI_TTS_GAP (seconds between requests, default 21) to 0 on a paid key.
 import { execFileSync } from 'node:child_process'
 import { createHash } from 'node:crypto'
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
@@ -41,8 +42,8 @@ const hash = (text: string) => createHash('sha1').update(JSON.stringify([text, v
 const only = option('only')?.split(',')
 const force = flag('force')
 const todo = allLines(story).filter((l) => {
-  if (only)
-    return only.includes(l.id)
+  if (only && !only.includes(l.id))
+    return false
   const file = join(out, `${l.id}.wav`)
   if (!existsSync(file))
     return true
@@ -52,7 +53,7 @@ const todo = allLines(story).filter((l) => {
     console.log(`  keep  ${l.id}  (recorded take; --force to replace)`)
     return false
   }
-  return force || cache[l.id] !== hash(l.text)
+  return force || !!only || cache[l.id] !== hash(l.text)
 })
 
 if (!todo.length) {
@@ -71,7 +72,13 @@ if (!key) {
   process.exit(1)
 }
 
-async function speak(text: string): Promise<Buffer> {
+const GAP = Number(process.env.GEMINI_TTS_GAP ?? 21) * 1000
+const sleep = (ms: number) => new Promise(r => setTimeout(r, ms))
+let lastRequest = 0
+
+async function speak(text: string, tries = 4): Promise<Buffer> {
+  await sleep(Math.max(0, lastRequest + GAP - Date.now()))
+  lastRequest = Date.now()
   const res = await fetch(ENDPOINT, {
     method: 'POST',
     headers: { 'x-goog-api-key': key!, 'Content-Type': 'application/json' },
@@ -82,6 +89,13 @@ async function speak(text: string): Promise<Buffer> {
       generation_config: { speech_config: [{ voice: voice!.name }] },
     }),
   })
+  // Rate limited: wait as long as the API asks (or a minute), then try again.
+  if (res.status === 429 && tries > 1) {
+    const wait = Number(res.headers.get('retry-after')) || 60
+    console.log(`  wait  ${wait}s (rate limited)`)
+    await sleep(wait * 1000)
+    return speak(text, tries - 1)
+  }
   if (!res.ok)
     throw new Error(`${res.status} ${res.statusText}: ${(await res.text()).slice(0, 400)}`)
   const body: any = await res.json()

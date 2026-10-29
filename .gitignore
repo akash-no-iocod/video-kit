@@ -2,3 +2,9 @@ node_modules
 out
 .env
 .auth
+# Videos other than the demo can hold private screens, recordings and takes.
+/videos/*
+!/videos/index.ts
+!/videos/kit-demo
+/public/videos/*
+!/public/videos/kit-demo

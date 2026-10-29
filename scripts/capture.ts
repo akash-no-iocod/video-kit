@@ -1,12 +1,12 @@
 // Screenshot an app for a video, with the position of every element the video points at.
 //
 //   npm run capture -- <video-id>            run videos/<id>/capture.ts
-//   npm run capture -- <video-id> --login    open a browser window to sign in; saved for next runs
+//   npm run capture -- <video-id> --login    open a browser window to sign in, then close it; saved for next runs
 //   npm run capture -- <video-id> --headed   watch it run
 //
 // Each { shot } step writes public/videos/<id>/screens/<name>.png and <name>.json (image size and
-// target boxes in image pixels), ready for <BrowserSteps>.
-import { createInterface } from 'node:readline/promises'
+// target boxes in image pixels), ready for <BrowserSteps>. A failed step leaves a scrubbed
+// screenshot in out/capture-<id>/ (git-ignored), never in public/.
 import { existsSync, mkdirSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { chromium } from 'playwright-core'
@@ -34,11 +34,18 @@ if (flag('login')) {
   const context = await browser.newContext({ viewport })
   const page = await context.newPage()
   await page.goto(config.baseUrl)
-  const rl = createInterface({ input: process.stdin, output: process.stdout })
-  await rl.question('Sign in in the browser window, then press Enter here to save the session... ')
-  rl.close()
-  await context.storageState({ path: authFile })
-  await browser.close()
+  // No keypress needed (stdin may not be a terminal): the session is saved every second while
+  // the window is open, and once more when the person closes it.
+  console.log('Sign in in the browser window, then close the window to save the session.')
+  let open = true
+  page.on('close', () => open = false)
+  browser.on('disconnected', () => open = false)
+  while (open) {
+    await context.storageState({ path: authFile }).catch(() => {})
+    await new Promise(r => setTimeout(r, 1000))
+  }
+  await context.storageState({ path: authFile }).catch(() => {})
+  await browser.close().catch(() => {})
   console.log(`Saved login to ${authFile}`)
   process.exit(0)
 }
@@ -129,7 +136,10 @@ for (const step of config.steps) {
   }
   catch (err) {
     console.error(`Step ${n} failed: ${label}\n  ${(err as Error).message.split('\n')[0]}`)
-    await page.screenshot({ path: join(outDir, `_failed-step-${n}.png`) }).catch(() => {})
+    const failDir = join(ROOT, 'out', `capture-${id}`)
+    mkdirSync(failDir, { recursive: true })
+    await scrub().catch(() => {})
+    await page.screenshot({ path: join(failDir, `failed-step-${n}.png`) }).then(() => console.error(`  screenshot: out/capture-${id}/failed-step-${n}.png`)).catch(() => {})
     await browser.close()
     process.exit(1)
   }

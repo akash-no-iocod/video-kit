@@ -20,10 +20,13 @@ if (existsSync(dir)) {
 // Find which brands/*.ts exports the requested brand.
 const brandName = option('brand') ?? 'easifyLight'
 let brandFile = ''
+let hasLogoParts = false
 for (const f of readdirSync(join(ROOT, 'brands')).filter(f => f.endsWith('.ts'))) {
   const mod = await import(join(ROOT, 'brands', f))
-  if (mod[brandName]?.colors)
+  if (mod[brandName]?.colors) {
     brandFile = f.replace(/\.ts$/, '')
+    hasLogoParts = !!mod[brandName].logoParts
+  }
 }
 if (!brandFile) {
   console.error(`No brand export "${brandName}" in brands/. Add one (copy brands/acme.ts) or pick an existing export.`)
@@ -61,9 +64,12 @@ export default defineCapture({
 `)
 
 writeFileSync(join(dir, 'storyboard.tsx'), `import { ${brandName} as brand } from '../../brands/${brandFile}'
-import { EndCard } from '../../kit/scenes/EndCard'
+${hasLogoParts ? `import { LogoOutro } from '../../kit/scenes/LogoOutro'` : `import { EndCard } from '../../kit/scenes/EndCard'`}
 import { TitleCard } from '../../kit/scenes/TitleCard'
 import { defineVideo } from '../../kit/storyboard'
+// Once the first screen is captured, swap the intro for a ChapterCard:
+// import { ChapterCard } from '../../kit/scenes/ChapterCard'
+// el: <ChapterCard title="..." subtitle="..." button="..." shot="videos/${id}/screens/start.png" />
 // After \`npm run capture -- ${id}\`, import shots and add a <BrowserSteps> scene:
 // import { asShot } from '../../kit/capture'
 // import { BrowserSteps } from '../../kit/scenes/BrowserSteps'
@@ -86,7 +92,7 @@ export default defineVideo({
     {
       id: 'outro',
       minSecs: 3.4,
-      el: <EndCard line="TODO: call to action" logo={Object.values(brand.logos)[0]} />,
+      el: ${hasLogoParts ? `<LogoOutro line={brand.site} />` : `<EndCard line="TODO: call to action" logo={Object.values(brand.logos)[0]} />`},
       say: [{ id: 'outro', at: 0.5, text: 'TODO: call to action.' }],
     },
   ],
