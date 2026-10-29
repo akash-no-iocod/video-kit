@@ -1,0 +1,15 @@
+{
+  "name": "video-kit",
+  "description": "Claude Code skill for the video kit: product tutorial and feature videos made with Remotion.",
+  "owner": {
+    "name": "noakash",
+    "email": "noakash@ymail.com"
+  },
+  "plugins": [
+    {
+      "name": "feature-video",
+      "source": "./plugin",
+      "description": "Make product tutorial and feature videos with the Remotion video kit (clone it to ~/video-kit)."
+    }
+  ]
+}

@@ -2,7 +2,26 @@
 
 Remotion kit for product tutorial and feature videos. One storyboard per video; the kit handles
 layout, timing, crossfades, the chapter bar and voiceover. The `/feature-video` Claude Code
-skill (`~/.claude/skills/feature-video`) drives the whole flow.
+skill (in `plugin/`, see "Setup") drives the whole flow.
+
+## Setup
+
+    git clone https://github.com/akash-no-iocod/video-kit.git ~/video-kit
+    cd ~/video-kit && npm install
+    cp .env.example .env        # add your own GEMINI_API_KEY, or use AI Studio for voices
+
+Then install the skill in Claude Code (the repo is private: your GitHub login needs access):
+
+    /plugin install feature-video --marketplace akash-no-iocod/video-kit
+
+or, on older versions:
+
+    /plugin marketplace add akash-no-iocod/video-kit
+    /plugin install feature-video@video-kit
+
+Ask Claude for a video of a feature from any project, or run the skill by name. The skill
+expects the kit at `~/video-kit`. Changes to the skill go in `plugin/skills/feature-video/`;
+bump `version` in `plugin/.claude-plugin/plugin.json` so teammates get the update.
 
 ## Commands
 
@@ -57,6 +76,7 @@ skill (`~/.claude/skills/feature-video`) drives the whole flow.
     videos/<id>/         storyboard.tsx, capture.ts, scenes/, audio-src/ (original takes)
     videos/index.ts      list of videos
     scripts/             the npm commands above
+    plugin/              the /feature-video Claude Code skill; .claude-plugin/ is its marketplace
     public/brands/...    fonts, logos
     public/videos/<id>/  screens/ (captures), audio/ (<line-id>.wav, durations.json), other assets
 
