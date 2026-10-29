@@ -1,0 +1,13 @@
+{
+  "image": "videos/kit-demo/screens/phone-new-task.png",
+  "width": 780,
+  "height": 1520,
+  "targets": {
+    "save": [
+      478,
+      390,
+      126,
+      70
+    ]
+  }
+}

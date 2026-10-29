@@ -1,0 +1,19 @@
+{
+  "image": "videos/kit-demo/screens/new-task.png",
+  "width": 2528,
+  "height": 1258,
+  "targets": {
+    "title": [
+      98,
+      354,
+      2009,
+      74
+    ],
+    "save": [
+      2127,
+      356,
+      126,
+      70
+    ]
+  }
+}

@@ -1,0 +1,13 @@
+{
+  "image": "videos/kit-demo/screens/phone-tasks.png",
+  "width": 780,
+  "height": 1520,
+  "targets": {
+    "newTask": [
+      567,
+      186,
+      149,
+      104
+    ]
+  }
+}

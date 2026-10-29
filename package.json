@@ -1,0 +1,31 @@
+{
+  "name": "video-kit",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "studio": "tsx scripts/audio-index.ts && remotion studio",
+    "render": "node scripts/render.mjs",
+    "still": "remotion still",
+    "tts": "tsx scripts/tts.ts",
+    "script": "tsx scripts/script.ts",
+    "split": "tsx scripts/split.ts",
+    "capture": "tsx scripts/capture.ts",
+    "audio:index": "tsx scripts/audio-index.ts",
+    "new": "tsx scripts/new.ts"
+  },
+  "dependencies": {
+    "@remotion/cli": "4.0.539",
+    "@remotion/media-utils": "4.0.539",
+    "@remotion/transitions": "4.0.539",
+    "react": "19.2.0",
+    "react-dom": "19.2.0",
+    "remotion": "4.0.539"
+  },
+  "devDependencies": {
+    "@types/react": "19.2.2",
+    "playwright-core": "^1.56.1",
+    "qrcode": "^1.5.4",
+    "tsx": "^4.20.6",
+    "typescript": "5.9.3"
+  }
+}

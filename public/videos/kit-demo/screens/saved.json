@@ -1,0 +1,13 @@
+{
+  "image": "videos/kit-demo/screens/saved.png",
+  "width": 2528,
+  "height": 1258,
+  "targets": {
+    "row": [
+      98,
+      322,
+      2332,
+      92
+    ]
+  }
+}
