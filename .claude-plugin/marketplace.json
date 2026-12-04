@@ -1,6 +1,6 @@
 {
   "name": "video-kit",
-  "description": "Claude Code skill for the video kit: product tutorial and feature videos made with Remotion.",
+  "description": "Claude Code skills for the video kit: product tutorials and feature videos (Remotion) and cinematic launch films (HTML scenes + Google Flow).",
   "owner": {
     "name": "noakash",
     "email": "noakash@ymail.com"
@@ -9,7 +9,7 @@
     {
       "name": "feature-video",
       "source": "./plugin",
-      "description": "Make product tutorial and feature videos with the Remotion video kit (clone it to ~/video-kit)."
+      "description": "Tutorial and feature videos with the Remotion kit, plus launch films with the easify-ai kit (clone it to ~/video-kit)."
     }
   ]
 }

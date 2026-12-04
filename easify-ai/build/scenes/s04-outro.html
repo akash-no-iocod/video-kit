@@ -1,0 +1,162 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="../lib/ui.css">
+<style>
+  .mt { height: 76px; padding: 0 26px 0 14px; border-radius: 999px; display: flex; align-items: center; gap: 14px; font-size: 21px; white-space: nowrap; }
+  .mt .mi { width: 50px; height: 50px; border-radius: 50%; display: grid; place-items: center; }
+  .mt .mi svg { width: 24px; height: 24px; }
+  #mbot { width: 1200px; height: 1200px; left: 0; top: 0; transform-origin: 0 0; }
+  #mbot img { width: 100%; height: 100%; -webkit-mask-image: linear-gradient(to bottom, #000 72%, transparent 76%); filter: drop-shadow(0 40px 60px rgba(40,24,48,.16)); }
+  #flash { border-radius: 50%; pointer-events: none; background: radial-gradient(circle, rgba(255,255,255,1) 0%, rgba(255,255,255,.85) 30%, rgba(255,240,235,.4) 55%, transparent 72%); }
+  #icon { left: 0; top: 0; transform-origin: 50% 50%; }
+  #full { left: 590px; top: 346px; width: 740px; }
+  #center { left: 0; right: 0; text-align: center; }
+  #sheen { left: 590px; top: 346px; width: 740px; height: 168px; pointer-events: none; -webkit-mask: url(../assets/easify-logo.svg) 0 0 / 100% 100% no-repeat; mask: url(../assets/easify-logo.svg) 0 0 / 100% 100% no-repeat;
+    background: linear-gradient(105deg, transparent 38%, rgba(255,255,255,.9) 50%, transparent 62%) no-repeat; background-size: 260% 100%; }
+  #cta { left: 50%; top: 659px; height: 92px; width: 640px; padding: 0 14px 0 16px; border-radius: 999px; display: flex; align-items: center; gap: 18px; font-size: 26px; white-space: nowrap; }   /* v24: the intro's ask bar */
+  #cta span.ph { color: #9A9CA6; }
+  #cta img { width: 58px; height: 58px; }
+  #cta .go { width: 64px; height: 64px; border-radius: 50%; background: #1F1E1C; color: #fff; display: grid; place-items: center; margin-left: auto; }   /* v24: black, as every send button */
+  #cta .go svg { width: 28px; height: 28px; }
+  #cta .ring { position: absolute; inset: -3px; border-radius: inherit; padding: 3px; -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask-composite: exclude; }
+</style>
+</head>
+<body>
+  <canvas id="gl" width="1920" height="1080"></canvas>
+  <!-- v21: the bot is the Flow shot blended in (lib/flowbot.js), continuing s03's montage -->
+  <canvas id="fbot" class="abs" width="1920" height="1080" style="left:0;top:0;pointer-events:none;opacity:0"></canvas>
+  <video id="fbv" src="../assets/r1-full60.mp4" muted playsinline preload="auto" style="display:none"></video>
+  <div id="montage"></div>
+  <div id="mbot" class="abs"><img src="../assets/bot.png"></div>
+  <div id="flash" class="abs"></div>
+  <img id="icon" class="abs" src="../assets/easify-logo-textless-dark10.svg">
+  <img id="full" class="abs" src="../assets/easify-logo-dark10.svg">
+  <div id="sheen" class="abs"></div>
+  <div id="center" class="abs headline"></div>
+  <div id="cta" class="abs glass"><div class="ring"></div><img src="../assets/bot-avatar.png"><span class="ph">Ask Easify AI anything…</span><span class="go"></span></div>
+
+<script src="../lib/anim.js"></script>
+<script src="../lib/appicons.js"></script>
+<script src="../lib/brand.js"></script>
+<script src="../lib/flowbot.js"></script>
+<script src="../lib/montarcs.js"></script>
+<script type="importmap">{ "imports": { "three": "../node_modules/three/build/three.module.js", "three/addons/": "../node_modules/three/examples/jsm/" } }</script>
+<script>window.READY = false</script>
+<script type="module">
+import { createGlass } from '../lib/glass.js'
+const BEADS = [[-6.2, 2.6, -3, .42, 0xE35A6A], [7.3, -3.3, -2, .5, 0x6F98C2], [-6.8, -1.6, -1, .3, 0xF2C94C], [5.6, 3.1, -4, .36, 0xF2C94C], [-2.8, 3.6, -6, .26, 0x6F98C2], [7.0, 1.0, -5, .3, 0xE35A6A]]   // v20: the intro's beads
+window.GLASS = createGlass(document.getElementById('gl'), { beads: BEADS })
+await window.loadBrand()
+window.READY = true
+</script>
+<script>
+$('cta').querySelector('.go').innerHTML = svg('arrow')
+// Continues from the end of s03 (story t = 51.5, montage started at 45.4).
+const T0 = 51.5, TM = 45.4
+const MT = [
+  { i: 'phone', c: 'var(--blue)', t: '(214) 555-0142 added' },   // v21: the app's own icons
+  { i: 'side-contacts', c: '#B8891A', t: '248 contacts imported' },
+  { i: 'sms-scheduled', c: 'var(--rose)', t: 'Savings campaign scheduled' },
+  { i: 'side-chat-sms', c: 'var(--mauve)', t: 'Reply sent to Sarah' },
+  { i: 'side-trust-center', c: 'var(--green)', t: '10DLC approved' },
+  { i: 'side-ai-replies', c: 'var(--blue)', t: 'Ready in minutes' },
+]
+$('montage').innerHTML = MT.map((m, i) => `<div class="abs mt glass" id="mt${i}"><span class="mi" style="background:rgba(255,255,255,.8);color:${m.c}">${icon(m.i)}</span>${m.t}</div>`).join('')
+$('center').innerHTML = wrapWords('From sign-up to your first campaign,') + '<br>' + gradWords('in minutes.')
+$('center').style.fontSize = '58px'; $('center').style.top = '850px'
+requestAnimationFrame(() => smoothGrad($('center')))
+const BOT = { cx: 618, cy: 460 }
+const UNIT_PX = 408.6        // glass logo outer radius in px at scale 1 (k=.42 arcs, camera z=14)
+const LS = .62               // glass logo scale when it becomes the flat icon
+const D = 2 * UNIT_PX * LS   // flat icon size in px
+const LC = { x: 960, y: 480 }
+
+window.DURATION = 13.3   // v20: the end card holds while the music rings out
+let phase = 0
+window.render = function (t) {
+  const st = T0 + t   // story clock, for continuity
+  // Pills: keep orbiting, then get pulled into the bot
+  const pull = eIO(p(t, .2, 1.3))
+  MT.forEach((m, i) => {
+    const el = $('mt' + i), ang = -Math.PI / 2 + i / MT.length * Math.PI * 2 + (st - TM) * .07
+    const rx = 560 * (1 - pull), ry = 290 * (1 - pull), w = el.offsetWidth
+    el.style.left = `${960 + Math.cos(ang) * rx - w / 2}px`; el.style.top = `${470 + Math.sin(ang) * ry - 38}px`
+    el.style.opacity = 1 - eIO(p(t, .7, 1.3)); el.style.transform = `scale(${1 - pull * .7})`
+  })
+  // Bottom line fades
+  words($('center'), t, -5, .08, .05)
+  if (t > 2 && t < 5.3) { $('center').style.top = '640px'; $('center').style.fontSize = '64px' }
+
+  // Bot: happy bounce as it takes the wins in, then dissolves into light
+  const bounce = bump(t, 1.0, 1.25, 1.6)
+  const fade = eIO(p(t, 2.15, 2.75))            // bot hands over to the blue arc (no white flash)
+  const shrink = eIO(p(t, 1.6, 2.75))
+  const bs = .34 * (1 + bounce * .12) * (1 - shrink * .62)
+  const by = lerp(470 + Math.sin(st * 1.6 - TM * 1.6) * 6 * (1 - pull) - bounce * 20, 505, shrink)
+  $('mbot').style.transform = `translate(${960 - BOT.cx * bs}px, ${by - BOT.cy * bs}px) scale(${bs})`
+  $('mbot').style.opacity = 1 - fade
+  $('mbot').style.display = 'none'                  // v21: drawn by flowbot below
+  window._fb = [960, by, bs, 1 - fade, .15 + (st - 45.5) * .8]
+  const fl = bump(t, 2.1, 2.5, 3.1) * .28, fr = 160 + fl * 400   // just a soft glow where the bot was
+  Object.assign($('flash').style, { width: `${fr * 2}px`, height: `${fr * 2}px`, left: `${960 - fr}px`, top: `${470 - fr}px`, opacity: fl * .9 })
+
+  // Glass logo: settles face-on at the centre, blue arc returns, then hands over to the flat logo
+  const G = window.GLASS
+  const sk = eIO(p(t, 1.4, 3.2))
+  const spin0 = .04 * (st + 14) + Math.sin(st * .1) * .1
+  const spinTarget = Math.round(spin0 / (2 * Math.PI)) * 2 * Math.PI
+  const c = G.px(960, lerp(470, LC.y, sk))
+  const hide = t > 3.26   // v21: the glass goes the moment the flat icon is fully in
+  // v21: the montage ring (lib/montarcs.js, same clock) curls into the exact flat logo and deepens to the brand
+  // colours; the flat icon then fades in on top of it, shape for shape
+  const kLogo = eIO(p(t, 1.5, 3.0)), rich = lerp(.12, 1, eIO(p(t, 2.2, 3.0)))
+  G.draw(st + 14, { x: c.x, y: c.y, z: 0, scale: .001, spin: 0, tilt: 0, wobble: 0, spread: 0, beadsIn: 1,
+    tubes: hide ? [] : montArcs(st - TM, { kIn: 1, kLogo, rich, flat: eIO(p(t, 2.7, 3.08)) }) })
+  $('gl').style.filter = 'none'
+
+  // Flat icon fades in over the glass one, then moves into the full logo lockup
+  const ik = eIO(p(t, 3.1, 3.24)), mv = eIO(p(t, 4.0, 5.0))   // v21: icon fade quick, so glass + flat never read as two layers
+  const FULLH = 740 * 42 / 185, iconX = 590 + FULLH / 2, iconY = 346 + FULLH / 2
+  const size = lerp(D, FULLH, mv), cx = lerp(LC.x, iconX, mv), cy = lerp(LC.y, iconY, mv)
+  const ic = $('icon')
+  ic.style.width = ic.style.height = `${size}px`
+  ic.style.transform = `translate(${cx - size / 2}px, ${cy - size / 2}px)`
+  ic.style.opacity = ik * (1 - p(t, 5.2, 5.3))
+  // Wordmark wipes in from the icon
+  const wk = eIO(p(t, 4.7, 5.6))
+  const full = $('full')
+  full.style.opacity = t >= 5.2 ? 1 : 0
+  full.style.clipPath = `inset(0 ${(1 - wk) * 77}% 0 0)`
+  full.style.transform = `translateY(${-eIO(p(t, 5.7, 6.5)) * 27}px) scale(${1 - eIO(p(t, 5.7, 6.5)) * .12})`   // v24: one centred stack (logo, tagline, ask bar)
+  if (t < 5.2) full.style.clipPath = 'inset(0 77% 0 0)'
+  const sh = $('sheen'), sw = Math.max(p(t, 5.8, 6.9), 0) , sw2 = p(t, 9.7, 10.8), sk2 = sw2 > 0 ? sw2 : sw
+  sh.style.transform = full.style.transform; sh.style.opacity = t >= 5.8 && t < 6.9 || t >= 9.7 && t < 10.8 ? 1 : 0
+  sh.style.backgroundPosition = `${lerp(110, -10, eIO(sk2))}% 0`
+  if (t >= 4.7 && t < 5.2) { full.style.opacity = 1; ic.style.opacity = 0 }
+
+  // Taglines
+  const C = $('center')
+  // v24 (owner): one tagline at the end, plain ink, under the logo; the voice says "Easify AI. Marketing, made effortless."
+  if (t >= 6.4) {
+    if (phase !== 2) { phase = 2; C.innerHTML = wrapWords('Marketing, made effortless.'); C.style.top = '527px'; C.style.fontSize = '60px'; C.style.color = '#1F1E1C' }
+    words(C, t, 6.9, .12)
+    C.style.opacity = 1
+  } else if (t >= 2) C.style.opacity = 0
+
+  // Call to action pill
+  const cta = $('cta'), ck = eOB(p(t, 7.8, 8.6))
+  cta.style.opacity = p(t, 7.8, 8.2)
+  cta.style.transform = `translateX(-50%) translateY(${(1 - ck) * 40}px) scale(${.92 + .08 * ck})`
+  cta.querySelector('.ring').style.background = `conic-gradient(from ${t * 70}deg, var(--rose), var(--mauve), var(--blue), var(--yellow), var(--rose))`
+}
+</script>
+<script>
+// v21: draw the Flow bot after each frame's layout (same place/scale/opacity the cut-out had)
+const FB = window.createFlowBot($('fbot'), $('fbv'))
+const _render4 = window.render
+window.render = async t => { _render4(t); await FB(...window._fb) }
+</script>
+</body>
+</html>

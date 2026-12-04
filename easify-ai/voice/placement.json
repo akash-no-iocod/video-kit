@@ -1,0 +1,86 @@
+[
+ {
+  "line": 1,
+  "file": "lines/L01.wav",
+  "at": 9.6,
+  "dur": 2.02,
+  "ends": 11.62
+ },
+ {
+  "line": 2,
+  "file": "lines/L02.wav",
+  "at": 12.15,
+  "dur": 1.59,
+  "ends": 13.74
+ },
+ {
+  "line": 3,
+  "file": "lines/L03.wav",
+  "at": 15.4,
+  "dur": 1.17,
+  "ends": 16.57
+ },
+ {
+  "line": 4,
+  "file": "lines/L04.wav",
+  "at": 21.9,
+  "dur": 3.67,
+  "ends": 25.57
+ },
+ {
+  "line": 5,
+  "file": "lines/L05.wav",
+  "at": 29.3,
+  "dur": 3.14,
+  "ends": 32.44
+ },
+ {
+  "line": 6,
+  "file": "lines/L06.wav",
+  "at": 36.3,
+  "dur": 5.13,
+  "ends": 41.43
+ },
+ {
+  "line": 7,
+  "file": "lines/L07.wav",
+  "at": 46.9,
+  "dur": 3.74,
+  "ends": 50.64
+ },
+ {
+  "line": 8,
+  "file": "lines/L08.wav",
+  "at": 53.9,
+  "dur": 2.42,
+  "ends": 56.32
+ },
+ {
+  "line": 9,
+  "file": "lines/L09.wav",
+  "at": 59.9,
+  "dur": 3.67,
+  "ends": 63.57
+ },
+ {
+  "line": 10,
+  "file": "lines/L10.wav",
+  "at": 67.9,
+  "dur": 2.74,
+  "ends": 70.64
+ },
+ {
+  "line": 11,
+  "file": "lines/L11.wav",
+  "at": 78.3,
+  "dur": 1.77,
+  "ends": 80.07
+ },
+ {
+  "line": 12,
+  "file": "lines/L12.wav",
+  "at": 80.5,
+  "dur": 3.72,
+  "ends": 84.22
+ }
+]

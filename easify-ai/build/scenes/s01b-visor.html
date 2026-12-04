@@ -1,0 +1,287 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<style>
+  * { box-sizing: border-box; margin: 0; }
+  html, body { width: 1920px; height: 1080px; overflow: hidden; background: #06070B; }
+  .abs { position: absolute; }
+  /* v9 bridge: Flow "visor B" push-in (v8 speed ramp) over the v1-style backdrop, held while the eyes are still lit.
+     The eyes blink, open, and keep opening: their white spreads with a soft brand-colour edge until the frame is white,
+     which is where the light scene (s02) begins. */
+  #sky { left: 0; top: 0; width: 1920px; height: 1080px; }
+  #stage, #eyes { left: 0; top: 0; width: 1920px; height: 1080px; transform-origin: 960px 540px; }
+  #stage { mix-blend-mode: screen; }
+  #stage video { width: 1920px; height: 1080px; display: block; filter: brightness(1.04) contrast(1.12); }
+  #refl { left: 0; top: 0; width: 1920px; height: 1080px; mix-blend-mode: screen; filter: blur(3px); }
+  #refl canvas { width: 1920px; height: 1080px; }
+  .patch { position: absolute; background: #050506; border-radius: 46%; filter: blur(3px); }
+  .eye { position: absolute; transform-origin: 50% 50%; }
+  .eye .glow { position: absolute; inset: -9%; border-radius: 46%; filter: blur(22px);
+    background: conic-gradient(from 200deg, #E35A6A, #B07A9B, #6F98C2, #F2C94C, #E35A6A); }
+  .eye .w { position: absolute; inset: 0; border-radius: 44%; background: #F9F7F6; }
+  #white { left: 0; top: 0; width: 1920px; height: 1080px; background: #F9F7F6; }
+  #grain { left: 0; top: 0; opacity: .07; mix-blend-mode: overlay; }
+  #vig { left: 0; top: 0; width: 1920px; height: 1080px; background: radial-gradient(ellipse at 50% 48%, transparent 55%, rgba(0,0,0,.55) 100%); }
+  /* v10: faint outlines of the logo in two corners, as on the app's dark login screen */
+  .lines { position: absolute; overflow: visible; opacity: .085; }
+</style>
+</head>
+<body>
+  <canvas id="sky" class="abs" width="1920" height="1080"></canvas>
+  <svg id="lnA" class="lines" viewBox="0 0 16 16"><g fill="none" stroke="#fff" stroke-width="1.4" vector-effect="non-scaling-stroke"><path vector-effect="non-scaling-stroke" d="M7.9842 1.32541C7.9842 1.6416 7.96914 1.95859 7.98895 2.2732C8.0056 2.54343 7.95567 2.65041 7.63551 2.66072C4.59561 2.75977 2.30539 5.15936 2.35373 8.16835C2.3989 11.0014 4.78501 13.3812 7.62521 13.4121C7.88356 13.4153 8.00084 13.4557 7.99054 13.7513C7.96835 14.409 7.97707 15.0683 7.98737 15.7261C7.99133 15.9567 7.91208 16.0122 7.68465 15.9979C3.75005 15.7618 0.676872 13.0484 0.0904477 9.15259C-0.53877 4.97234 2.18176 1.14948 6.17183 0.218336C6.66157 0.104221 7.15528 0.0432012 7.65453 0.00278541C7.91288 -0.0178187 8.00718 0.0741073 7.98895 0.337998C7.96676 0.666079 7.98341 0.996537 7.98341 1.32541H7.9842Z"/><path vector-effect="non-scaling-stroke" d="M15.5661 7.18798C14.7752 7.22047 13.9844 7.22126 13.1935 7.18719C13.1626 7.16104 13.1317 7.13488 13.1008 7.10794C12.9454 6.22196 12.6966 5.37403 12.1514 4.63624C11.4207 3.64724 10.4714 2.9784 9.27394 2.68836C9.04095 2.63209 8.97676 2.54413 8.98231 2.32224C8.99499 1.78336 9.00529 1.24211 8.97914 0.704025C8.96488 0.402096 9.08771 0.354548 9.34368 0.381492C11.4049 0.597042 13.0706 1.51472 14.3061 3.18048C15.1683 4.34303 15.5915 5.66407 15.6343 7.10794C15.6113 7.13488 15.5891 7.16183 15.5661 7.18798Z"/><path vector-effect="non-scaling-stroke" d="M4.18806 7.61642C4.6572 7.61642 4.93773 7.83778 5.02966 8.28051C5.29989 9.58174 6.57497 10.5691 7.8754 10.4836C9.30026 10.3901 10.4343 9.29566 10.508 7.91201C10.5214 7.66318 10.5856 7.59819 10.8226 7.61087C11.1776 7.62989 11.5342 7.62197 11.89 7.61404C12.0889 7.60929 12.1682 7.6608 12.1492 7.88507C12.0026 9.59283 11.2046 10.8869 9.65607 11.639C8.11948 12.3847 6.60667 12.2302 5.20559 11.2626C4.12783 10.5184 3.55013 9.45098 3.38212 8.16322C3.31159 7.61959 3.32903 7.61721 3.87107 7.61721C3.97647 7.61721 4.08187 7.61721 4.18727 7.61721L4.18806 7.61642Z"/></g></svg>
+  <svg id="lnB" class="lines" viewBox="0 0 16 16"><g fill="none" stroke="#fff" stroke-width="1.4" vector-effect="non-scaling-stroke"><path vector-effect="non-scaling-stroke" d="M7.9842 1.32541C7.9842 1.6416 7.96914 1.95859 7.98895 2.2732C8.0056 2.54343 7.95567 2.65041 7.63551 2.66072C4.59561 2.75977 2.30539 5.15936 2.35373 8.16835C2.3989 11.0014 4.78501 13.3812 7.62521 13.4121C7.88356 13.4153 8.00084 13.4557 7.99054 13.7513C7.96835 14.409 7.97707 15.0683 7.98737 15.7261C7.99133 15.9567 7.91208 16.0122 7.68465 15.9979C3.75005 15.7618 0.676872 13.0484 0.0904477 9.15259C-0.53877 4.97234 2.18176 1.14948 6.17183 0.218336C6.66157 0.104221 7.15528 0.0432012 7.65453 0.00278541C7.91288 -0.0178187 8.00718 0.0741073 7.98895 0.337998C7.96676 0.666079 7.98341 0.996537 7.98341 1.32541H7.9842Z"/><path vector-effect="non-scaling-stroke" d="M15.5661 7.18798C14.7752 7.22047 13.9844 7.22126 13.1935 7.18719C13.1626 7.16104 13.1317 7.13488 13.1008 7.10794C12.9454 6.22196 12.6966 5.37403 12.1514 4.63624C11.4207 3.64724 10.4714 2.9784 9.27394 2.68836C9.04095 2.63209 8.97676 2.54413 8.98231 2.32224C8.99499 1.78336 9.00529 1.24211 8.97914 0.704025C8.96488 0.402096 9.08771 0.354548 9.34368 0.381492C11.4049 0.597042 13.0706 1.51472 14.3061 3.18048C15.1683 4.34303 15.5915 5.66407 15.6343 7.10794C15.6113 7.13488 15.5891 7.16183 15.5661 7.18798Z"/><path vector-effect="non-scaling-stroke" d="M4.18806 7.61642C4.6572 7.61642 4.93773 7.83778 5.02966 8.28051C5.29989 9.58174 6.57497 10.5691 7.8754 10.4836C9.30026 10.3901 10.4343 9.29566 10.508 7.91201C10.5214 7.66318 10.5856 7.59819 10.8226 7.61087C11.1776 7.62989 11.5342 7.62197 11.89 7.61404C12.0889 7.60929 12.1682 7.6608 12.1492 7.88507C12.0026 9.59283 11.2046 10.8869 9.65607 11.639C8.11948 12.3847 6.60667 12.2302 5.20559 11.2626C4.12783 10.5184 3.55013 9.45098 3.38212 8.16322C3.31159 7.61959 3.32903 7.61721 3.87107 7.61721C3.97647 7.61721 4.08187 7.61721 4.18727 7.61721L4.18806 7.61642Z"/></g></svg>
+  <div id="refl" class="abs"><canvas id="rc" width="1920" height="1080"></canvas></div>
+  <div id="stage" class="abs"><video id="v" src="../assets/visor-k120.mp4" muted playsinline preload="auto"></video></div>
+  <div id="eyes" class="abs">
+    <div class="patch" id="pL"></div><div class="patch" id="pR"></div>
+    <div class="eye" id="eL"><div class="glow"></div><div class="w"></div></div>
+    <div class="eye" id="eR"><div class="glow"></div><div class="w"></div></div>
+  </div>
+  <svg id="grain" class="abs" width="1920" height="1080"><filter id="n"><feTurbulence id="turb" type="fractalNoise" baseFrequency=".85" numOctaves="2" seed="1"/></filter><rect width="100%" height="100%" filter="url(#n)"/></svg>
+  <div id="vig" class="abs"></div>
+  <div id="expo" class="abs" style="left:0;top:0;width:1920px;height:1080px;background:#F9F7F6;mix-blend-mode:screen;opacity:0"></div>
+  <div id="white" class="abs"></div>
+<script src="../lib/galaxy.js"></script>
+<script src="../lib/logoflat.js"></script>
+<script>
+const $ = id => document.getElementById(id)
+const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v))
+const lerp = (a, b, k) => a + (b - a) * k
+const p = (t, a, b) => clamp((t - a) / (b - a))
+const eIO = k => k < .5 ? 4 * k ** 3 : 1 - (-2 * k + 2) ** 3 / 2
+const eI = k => k * k * k
+const sIO = k => (1 - Math.cos(Math.PI * k)) / 2
+
+const T_INTRO = 7.9                 // this scene starts where s01 ends
+const K0 = .66 * 1.035, SY = 30     // s01's final stage pose (scale × push-in, nudge)
+const HZ = 830
+// Start pose: the visor clip's first frame frames the bot 1.26x smaller than the intro's last frame; matched by measurement
+const K1 = K0 * 1.26, TX1 = -13.6, TY1 = 81.6
+const sky = createGalaxy($('sky'), { cx: 960, cy: 535, quietRx: 560, quietRy: 430, hz: HZ, neb: .3, stars: 0 })
+
+// Timeline (s)
+const RAMP = 2.0, HOLD = 3.4        // visor clip 0 → 3.4 s in 2.0 s (eyes still lit at 3.4)
+const BLINK = [2.2, 2.33, 2.5]      // close, closed, open
+const OPEN = [2.55, 3.45]           // eyes keep opening until the frame is white
+// Eyes in the held frame (source px, measured)
+const EYES = { eL: { x: 552, y: 416, w: 208, h: 204 }, eR: { x: 1220, y: 432, w: 196, h: 196 } }
+
+
+// Corner logo outlines (login-screen style): slow drift, fade out as the camera moves in
+function lines(cam, a) {
+  const d = (cam - 1) * 600
+  Object.assign($('lnA').style, { left: `${-350 - d * .6}px`, top: `${-1000 - d * .6}px`, width: '1300px', height: '1300px', opacity: .1 * a })
+  Object.assign($('lnB').style, { left: `${1420 + d * .6}px`, top: `${560 + d * .6}px`, width: '1500px', height: '1500px', opacity: .1 * a })
+}
+
+window.READY = false
+const v = $('v')
+v.addEventListener('loadeddata', () => { window.READY = true }, { once: true })
+function seek(t) {
+  return new Promise(res => {
+    const target = Math.min(t, v.duration - .001)
+    if (Math.abs(v.currentTime - target) < 1e-4) return res()
+    v.addEventListener('seeked', () => res(), { once: true })
+    v.currentTime = target
+  })
+}
+
+window.DURATION = 2.4    // v15: ends during the flood; s02i's glass morph blends in over it
+// v10d: smooth 120 fps clip (motion-interpolated), so the slow end of the ramp doesn't stutter
+const RAMP2 = 2.1, HOLD2 = 3.35, SRC0 = 0   // v16: 0.3 s shorter, already moving on frame one (no pause after the intro)
+let visor = null      // the visor glass shape (eyes and reflections included), measured on the held frame
+function measureVisor() {
+  const W = 480, H = 270, c = document.createElement('canvas'); c.width = W; c.height = H
+  const x = c.getContext('2d', { willReadFrequently: true }); x.drawImage(v, 0, 0, W, H)
+  const d = x.getImageData(0, 0, W, H), px = d.data
+  const lum = i => Math.max(px[i * 4], px[i * 4 + 1], px[i * 4 + 2])
+  const flood = (seeds, ok, mark) => { const st = [...seeds]; while (st.length) { const i = st.pop(); if (mark[i] || !ok(i)) continue; mark[i] = 1; const xx = i % W
+    if (xx > 0) st.push(i - 1); if (xx < W - 1) st.push(i + 1); if (i >= W) st.push(i - W); if (i < W * (H - 1)) st.push(i + W) } }
+  const glass = new Uint8Array(W * H), out = new Uint8Array(W * H)
+  flood([(H >> 1) * W + (W >> 1)], i => lum(i) < 120, glass)               // dark glass around the centre
+  // fill the shape solid (eyes and the reflection streak cut into it): span-fill each row and each column, keep both
+  const row = new Uint8Array(W * H), col = new Uint8Array(W * H)
+  for (let y = 0; y < H; y++) { let a = -1, b = -1; for (let xx = 0; xx < W; xx++) if (glass[y * W + xx]) { if (a < 0) a = xx; b = xx }
+    for (let xx = a; a >= 0 && xx <= b; xx++) row[y * W + xx] = 1 }
+  for (let xx = 0; xx < W; xx++) { let a = -1, b = -1; for (let y = 0; y < H; y++) if (glass[y * W + xx]) { if (a < 0) a = y; b = y }
+    for (let y = a; a >= 0 && y <= b; y++) col[y * W + xx] = 1 }
+  for (let i = 0; i < W * H; i++) out[i] = row[i] && col[i] ? 0 : 1
+  for (let i = 0; i < W * H; i++) { px[i * 4] = px[i * 4 + 1] = px[i * 4 + 2] = 0; px[i * 4 + 3] = out[i] ? 0 : 255 }
+  x.putImageData(d, 0, 0)
+  const m = document.createElement('canvas'); m.width = 1920; m.height = 1080
+  const mx = m.getContext('2d'); mx.filter = 'blur(10px)'; mx.drawImage(c, 0, 0, 1920, 1080)
+  // smooth outline: re-threshold the blurred upscale with a short ramp (clean anti-aliased edge, no 4 px steps)
+  const md = mx.getImageData(0, 0, 1920, 1080), ma = md.data
+  for (let i = 3; i < ma.length; i += 4) ma[i] = Math.max(0, Math.min(255, (ma[i] - 40) * 4 + 128))
+  mx.putImageData(md, 0, 0)
+  let x0 = W, x1 = 0, y0 = H, y1 = 0
+  for (let i = 0; i < W * H; i++) if (!out[i]) { const xx = i % W, yy = (i / W) | 0; x0 = Math.min(x0, xx); x1 = Math.max(x1, xx); y0 = Math.min(y0, yy); y1 = Math.max(y1, yy) }
+  visor = { mask: m, cx: (x0 + x1) * 2, cy: (y0 + y1) * 2 }
+}
+// v14: the coloured rim around the visor, measured on the held frame: per 2° around the visor centre,
+// its radius (source px), thickness and colour. Used to draw a clean copy of the rim that morphs into the logo arcs.
+let rim = null
+function measureRim() {
+  const W = 960, H = 540, c = document.createElement('canvas'); c.width = W; c.height = H
+  const x = c.getContext('2d', { willReadFrequently: true }); x.drawImage(v, 0, 0, W, H)
+  const px = x.getImageData(0, 0, W, H).data, cx = visor.cx / 2, cy = visor.cy / 2, N = 180
+  const bins = Array.from({ length: N }, () => ({ r: [], c: [0, 0, 0] }))
+  for (let y = 0; y < H; y++) for (let xx = 0; xx < W; xx++) {
+    const i = (y * W + xx) * 4, R = px[i], G = px[i + 1], B = px[i + 2], mx = Math.max(R, G, B), mn = Math.min(R, G, B)
+    if (mx < 110 || (mx - mn) / mx < .28) continue
+    const a = Math.atan2(y - cy, xx - cx), b = bins[Math.floor((a + Math.PI) / (2 * Math.PI) * N) % N]
+    b.r.push(Math.hypot(xx - cx, y - cy) * 2); b.c[0] += R; b.c[1] += G; b.c[2] += B
+  }
+  rim = bins.map((b, i) => {
+    const n = b.r.length; if (n < 4) return null
+    b.r.sort((p, q) => p - q)
+    return { a: -Math.PI + (i + .5) * 2 * Math.PI / N, n, r: b.r[n >> 1], r0: b.r[Math.floor(n * .1)], r1: b.r[Math.floor(n * .9)],
+      col: b.c.map(v => Math.round(v / n)) }
+  })
+}
+const lc = document.createElement('canvas'); lc.width = 1920; lc.height = 1080
+document.body.insertBefore(lc, $('grain')); lc.className = 'abs'; lc.style.left = '0px'; lc.style.top = '0px'
+const lx = lc.getContext('2d')
+
+
+// v14: a clean drawn copy of the rim (traced per degree from the measurement), which morphs into the logo arcs:
+// the rim splits at its colour changes; each part turns clockwise, rounds into a circle and settles where
+// that colour sits in the logo (red top-right, yellow outer-left, blue the inner smile). Ends on LOGO_ARCS.
+const MORPH0 = 2.45
+const BAND = 42                       // rim thickness, source px
+let prof = null, cam0 = null
+const rgc = document.createElement('canvas'); rgc.width = 1920; rgc.height = 1080
+rgc.className = 'abs'; rgc.style.left = '0px'; rgc.style.top = '0px'; document.body.appendChild(rgc)
+const rgx = rgc.getContext('2d')
+function rimProfile() {
+  const P = rim.filter(Boolean).map(b => ({ d: b.a * 180 / Math.PI, r: b.r, c: b.col }))
+  P.forEach(q => { if (q.d < -60) q.d += 360 })
+  const Q = P.filter(q => q.d > -5 && q.d < 212).sort((a, b) => a.d - b.d)
+  const D0 = -4, n = 216, r = [], c = []
+  for (let i = 0; i < n; i++) {
+    const d = D0 + i; let j = 1
+    while (j < Q.length - 1 && Q[j].d < d) j++
+    const a = Q[j - 1], b = Q[j], k = clamp((d - a.d) / (b.d - a.d))
+    r.push(lerp(a.r, b.r, k)); c.push(a.c.map((v, m) => lerp(v, b.c[m], k)))
+  }
+  const sm = (arr, w) => arr.map((_, i) => { let s = 0, m = 0; for (let j = -w; j <= w; j++) { s += arr[clamp(i + j, 0, n - 1)]; m++ } return s / m })
+  const rs = sm(sm(sm(r, 7), 7), 7)
+  const ch = [0, 1, 2].map(m => sm(c.map(v => v[m]), 3))
+  const tone = v => clamp(((v / 255 * 1.04 - .5) * 1.12 + .5)) * 255      // the video's css filter
+  prof = { at(d) { const i = clamp(d - D0, 0, n - 1), i0 = Math.floor(i), i1 = Math.min(n - 1, i0 + 1), f = i - i0
+    return { r: lerp(rs[i0], rs[i1], f), c: ch.map(a => tone(lerp(a[i0], a[i1], f))) } } }
+}
+const PARTS = [  // rim span (deg) → logo arc; each part has its own timing so they never cross
+  { r: [-4, 85], A: () => LOGO_ARCS.yellow, k: [2.75, 3.8] },
+  { r: [167, 211], A: () => LOGO_ARCS.red, k: [2.75, 3.7] },
+  { r: [85, 167], A: () => LOGO_ARCS.blue, k: [2.75, 3.58] },
+]
+window.rimExport = function (t) {
+  const cam = { k: window._cam.k, tx: window._cam.tx, ty: window._cam.ty }
+  const cx = 960 + cam.tx + (visor.cx - 960) * cam.k, cy = 540 + cam.ty + (visor.cy - 540) * cam.k, out = []
+  for (let d = -4; d <= 211; d++) { const q = prof.at(d); out.push([d, +(cx + q.r * cam.k * Math.cos(d * Math.PI / 180)).toFixed(1), +(cy + q.r * cam.k * Math.sin(d * Math.PI / 180)).toFixed(1)]) }
+  return { cx: +cx.toFixed(1), cy: +cy.toFixed(1), w: +(BAND * cam.k).toFixed(1), pts: out }
+}
+function drawRing(t, cam) {
+  rgx.clearRect(0, 0, 1920, 1080)
+  rgc.style.opacity = eIO(p(t, 2.0, 2.3))
+  const sx = visor.cx, sy = visor.cy
+  const cx0 = 960 + cam.tx + (sx - 960) * cam.k, cy0 = 540 + cam.ty + (sy - 540) * cam.k
+  rgx.lineCap = 'round'
+  for (const P of PARTS) {
+    const A = P.A(), k = 0, kr = 0   // v15: rim stays put here   // size/place lead the turn
+    const cx = lerp(cx0, A.cx, kr), cy = lerp(cy0, A.cy, kr)
+    const N = 120; let px0 = null, py0 = null
+    for (let i = 0; i <= N; i++) {
+      // the parts split at the colour changes: each inner end pulls back a little (round caps), so there's no offset step
+      const gap = 0
+      const r0 = P.r[0] + (P.r[0] > -4 ? gap : 0), r1 = P.r[1] - (P.r[1] < 211 ? gap : 0)
+      const u = i / N, dr = lerp(r0, r1, u), dl = lerp(A.a0, A.a1, u)
+      const q = prof.at(dr), d = lerp(dr, dl, k) * Math.PI / 180
+      const R = lerp(q.r * cam.k, A.R, kr)
+      const x = cx + R * Math.cos(d), y = cy + R * Math.sin(d)
+      if (i) {
+        const col = q.c.map((v, m) => Math.round(lerp(v, A.col[m], k)))
+        rgx.strokeStyle = `rgb(${col.join(',')})`; rgx.lineWidth = lerp(BAND * cam.k, A.w, kr)
+        rgx.beginPath(); rgx.moveTo(px0, py0); rgx.lineTo(x, y); rgx.stroke()
+      }
+      px0 = x; py0 = y
+    }
+  }
+}
+window.render = async function (t) {
+  // Speed ramp (owner liked the v8 visor speed): eases in, rushes, glides to a stop on the lit eyes
+  const x = p(t, 0, RAMP2), src = SRC0 + (HOLD2 - SRC0) * (.35 * x + .65 * sIO(x))
+  await seek(src)
+  if (t < RAMP2) visor = null
+  else if (!visor) { measureVisor(); measureRim() }
+  const e = eIO(p(src, .3, 4.4))
+  let k = lerp(K1, 1, e), tx = lerp(TX1, 0, e), ty = lerp(TY1, 0, e)
+  // Push into the lit visor
+  if (visor) {
+    const kz = 1 + .07 * eIO(p(Math.min(t, 2.25), 1.95, 2.25))   // v14: gentle push, frozen once the rim starts to morph
+    tx += (visor.cx - 960) * k * (1 - kz); ty += (visor.cy - 540) * k * (1 - kz); k *= kz
+  }
+  $('stage').style.transform = `translate(${tx}px, ${ty}px) scale(${k})`
+  $('eyes').style.display = 'none'
+  const me = eIO(p(src, 0, 1.4)), rx = lerp(50, 150, me), ry = lerp(54, 160, me)
+  const m = `radial-gradient(ellipse ${rx}% ${ry}% at 50% 50%, #000 74%, transparent 100%)`
+  $('v').style.webkitMaskImage = m; $('v').style.maskImage = m
+
+  // Background follows the camera, then falls away
+  const k0 = lerp(K1, 1, e)
+  const fade = 1 - eIO(p(src, .8, 3.0))
+  const hzNow = 540 + (HZ - 540) * k0 / K1 + (lerp(TY1, 0, e) - TY1)
+  sky.draw(T_INTRO + t, { cam: 1.035 * k0 / K1, swell: 0, hz: hzNow, fade: fade * .72 })
+  lines(1.035 * k0 / K1, fade)
+
+  // Floor reflection (same as the intro), fading with the background
+  const rc = $('rc').getContext('2d')
+  rc.clearRect(0, 0, 1920, 1080)
+  if (fade > .01) {
+    rc.save()
+    rc.translate(960 + tx, 2 * hzNow - 540 - ty); rc.scale(k, -k); rc.translate(-960, -540)
+    rc.filter = 'brightness(1.04) contrast(1.12)'
+    rc.drawImage(v, 0, 0, 1920, 1080)
+    rc.restore()
+    $('refl').style.opacity = .16 * fade
+    $('refl').style.webkitMaskImage = `linear-gradient(180deg, transparent 0, transparent ${hzNow - 1}px, #000 ${hzNow + 3}px, transparent ${hzNow + 210}px)`
+  } else $('refl').style.opacity = 0
+  $('vig').style.opacity = lerp(1, .6, e) * (1 - eIO(p(t, 2.05, 2.45)))
+
+  // Light comes out of the eyes and fills the visor glass (only the glass), then we push into it
+  lx.clearRect(0, 0, 1920, 1080)
+  if (visor) {
+    const R = lerp(60, 1300, sIO(p(t, 1.85, 2.3)))
+    const at = (sx, sy) => [960 + tx + (sx - 960) * k, 540 + ty + (sy - 540) * k]
+    lx.globalCompositeOperation = 'source-over'
+    for (const [sx, sy] of [[656, 518], [1318, 530]]) {
+      const [cx, cy] = at(sx, sy), r = R * k
+      const g = lx.createRadialGradient(cx, cy, 0, cx, cy, r)
+      g.addColorStop(0, 'rgba(249,247,246,1)'); g.addColorStop(.55, 'rgba(249,247,246,.95)'); g.addColorStop(1, 'rgba(249,247,246,0)')
+      lx.fillStyle = g; lx.fillRect(0, 0, 1920, 1080)
+    }
+    lx.globalCompositeOperation = 'destination-in'
+    lx.save(); lx.translate(960 + tx, 540 + ty); lx.scale(k, k); lx.translate(-960, -540); lx.drawImage(visor.mask, 0, 0); lx.restore()
+    lx.globalCompositeOperation = 'source-over'
+    // v14: the light spills out of the visor and floods the frame white; only the coloured rim stays (drawn copy below)
+    const fk = p(t, 2.05, 2.5)
+    if (fk > 0) {
+      const [cx, cy] = at(visor.cx, visor.cy), RR = lerp(250, 2400, sIO(fk))
+      const g = lx.createRadialGradient(cx, cy, 0, cx, cy, RR)
+      g.addColorStop(0, 'rgba(251,249,247,1)'); g.addColorStop(.7, 'rgba(251,249,247,1)'); g.addColorStop(1, 'rgba(251,249,247,0)')
+      lx.fillStyle = g; lx.fillRect(0, 0, 1920, 1080)
+    }
+    $('grain').style.opacity = .07 * (1 - fk)
+    if (!prof) rimProfile()
+    window._cam = { k, tx, ty }; drawRing(t, { k, tx, ty })
+  } else { rgc.style.opacity = 0; $('grain').style.opacity = .07 }
+  $('expo').style.opacity = 0
+  $('white').style.webkitMaskImage = $('white').style.maskImage = 'none'
+  $('white').style.opacity = 0   // v14: no white cut; the rim morphs into the logo on the flood
+  $('turb').setAttribute('seed', String(Math.floor(t * 24) % 50))
+}
+</script>
+</body>
+</html>

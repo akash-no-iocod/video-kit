@@ -1,0 +1,427 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="../lib/ui.css">
+<style>
+  #left { left: 130px; top: 0; width: 700px; }
+  #kick { top: 250px; }
+  #head { top: 320px; width: 700px; }
+  #sub { top: 520px; width: 640px; }
+  #panelWrap { left: 900px; top: 110px; width: 900px; height: 860px; perspective: 2200px; }
+  #panel { left: 0; top: 0; }
+  .thread { position: absolute; inset: 0; }
+  .msgbox { margin-top: 12px; padding: 16px 18px; border-radius: 16px; background: rgba(247,245,243,.9); border: 1px solid var(--line); font-size: 19px; line-height: 1.5; color: var(--ink2); }
+  .filechip { display: inline-flex; align-items: center; gap: 14px; padding: 14px 20px; border-radius: 18px; background: #fff; border: 1px solid var(--line); box-shadow: 0 10px 30px -12px rgba(40,24,48,.3); font-size: 19px; }
+  .filechip .fi { width: 46px; height: 56px; flex: none; display: block; filter: drop-shadow(0 4px 8px rgba(30,110,70,.22)); }   /* v21: file-shaped CSV icon */
+  .filechip small { display: block; color: var(--muted); font-size: 15px; }
+  .map { display: flex; align-items: center; gap: 12px; padding: 11px 0; border-top: 1px solid var(--line); font-size: 18px; }
+  .map .from { color: var(--muted); width: 150px; }
+  .map .to { font-weight: 500; }
+  .map .ck { margin-left: auto; width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center; background: rgba(52,196,124,.14); color: var(--green); }
+  .map .ck svg { width: 15px; height: 15px; }
+  .prog { height: 10px; border-radius: 99px; background: rgba(13,14,18,.07); overflow: hidden; margin-top: 16px; }
+  .prog i { display: block; height: 100%; border-radius: 99px; background: linear-gradient(90deg, var(--rose), var(--mauve), var(--blue)); width: 0; }
+  .tiles { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 14px; }
+  .tile { border-radius: 18px; background: rgba(255,255,255,.8); border: 1px solid var(--line); padding: 18px; text-align: center; }
+  .tile small { display: block; font-size: 15px; color: var(--muted); margin-top: 8px; }
+  .tile b { font-size: 26px; font-weight: 500; display: block; }
+  .ring { width: 74px; height: 74px; margin: 0 auto 4px; }
+  .tile .tic { width: 74px; height: 74px; margin: 0 auto 4px; display: grid; place-items: center; }   /* v21: app icons, same box as the 10DLC ring */
+  .tile .tic svg { width: 46px; height: 46px; }
+  .tile .sic { display: grid; place-items: center; height: 34px; margin-bottom: 6px; }
+  .tile .sic svg { width: 30px; height: 30px; }
+  /* Phone */
+  #phone { left: 360px; top: 470px; width: 380px; height: 760px; border-radius: 56px; padding: 14px; background: #111214;
+    box-shadow: 0 0 0 2px #2A2B2F, 0 60px 120px -30px rgba(20,12,30,.55); transform-origin: 50% 0; }
+  #phone .scr { position: absolute; inset: 14px; border-radius: 44px; background: #fff; overflow: hidden; }
+  #phone .top { height: 120px; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; padding-bottom: 12px; border-bottom: 1px solid var(--line); background: #FAFAFA; }
+  #phone .av { width: 46px; height: 46px; border-radius: 50%; background: linear-gradient(135deg, #F4B6BE, #E35A6A); color: #fff; display: grid; place-items: center; font-weight: 500; font-size: 18px; }
+  #phone .nm { font-size: 15px; margin-top: 4px; }
+  #phone .msgs { padding: 18px 14px; display: flex; flex-direction: column; gap: 10px; }
+  .sms { max-width: 260px; padding: 11px 15px; border-radius: 20px; font-size: 16px; line-height: 1.35; }
+  .sms.in { background: #ECECEF; align-self: flex-start; border-bottom-left-radius: 6px; }
+  .sms.out { background: #3478F6; color: #fff; align-self: flex-end; border-bottom-right-radius: 6px; }
+  /* Control fan */
+  .fan { width: 470px; border-radius: 28px; padding: 26px 28px; }
+  .fan h4 { font-size: 24px; }
+  .fan .row { font-size: 18px; }
+  .folded { position: absolute; inset: 0; border-radius: 28px; display: flex; align-items: center; justify-content: center; gap: 12px; font-size: 21px; color: var(--ink2); font-weight: 500; background: rgba(255,255,255,.985); }
+  #toast { left: 50%; top: 900px; height: 72px; padding: 0 12px 0 28px; border-radius: 999px; display: flex; align-items: center; gap: 18px; font-size: 21px; white-space: nowrap; }
+  #toast .ui { height: 50px; padding: 0 22px; border-radius: 999px; background: var(--ink); color: #fff; display: inline-flex; align-items: center; gap: 8px; font-size: 18px; }
+  #toast .ui svg { width: 18px; height: 18px; }
+  #center { left: 0; right: 0; text-align: center; }
+  /* Montage */
+  .mt { height: 76px; padding: 0 26px 0 14px; border-radius: 999px; display: flex; align-items: center; gap: 14px; font-size: 21px; white-space: nowrap; }
+  .mt .mi { width: 50px; height: 50px; border-radius: 50%; display: grid; place-items: center; }
+  .mt .mi svg { width: 24px; height: 24px; }
+  #mbot { width: 1200px; height: 1200px; left: 0; top: 0; transform-origin: 0 0; }
+  #mbot img { width: 100%; height: 100%; -webkit-mask-image: linear-gradient(to bottom, #000 72%, transparent 76%); filter: drop-shadow(0 40px 60px rgba(40,24,48,.16)); }
+</style>
+</head>
+<body>
+  <canvas id="gl" width="1920" height="1080"></canvas>
+  <div id="dots" style="position:absolute;left:0;top:0;width:1920px;height:1080px;pointer-events:none;opacity:0;background:radial-gradient(circle at 18px 18px, rgba(60,50,70,.16) 1.7px, transparent 2.3px) -6px -6px / 36px 36px"></div>
+
+  <!-- v21: montage bot = the Flow shot blended in (lib/flowbot.js), as in the intro; no cut-out -->
+  <canvas id="fbot" class="abs" width="1920" height="1080" style="left:0;top:0;pointer-events:none;opacity:0"></canvas>
+  <video id="fbv" src="../assets/r1-full60.mp4" muted playsinline preload="auto" style="display:none"></video>
+
+  <div id="left" class="abs">
+    <div id="kick" class="abs kicker glass"><i id="kdot"></i><span id="ktext"></span></div>
+    <div id="head" class="abs headline"></div>
+    <div id="sub" class="abs sub"></div>
+  </div>
+
+  <div id="phone" class="abs"><div class="scr">
+    <div class="top"><div class="av">SM</div><div class="nm">Sarah M.</div></div>
+    <div class="msgs">
+      <div class="sms in" id="sms1">Is the 4.10% for new accounts only?</div>
+      <div class="sms in" id="sms2">Can I move money from checking?</div>
+      <div class="sms out" id="sms3">Yes! It’s for every member, and you can move money from checking right in the app ✨</div>
+      <div class="sms in" id="sms4">Perfect, opening one today! 🙌</div>
+    </div>
+  </div></div>
+
+  <div id="panelWrap" class="abs">
+    <div id="panel" class="abs panel glass">
+      <div class="wash"></div>
+      <div class="hd"><img src="../assets/bot-avatar.png"><div><b>Easify AI</b><small><i></i><span id="status">Looking at Phone numbers</span></small></div></div>
+      <div class="body" id="body"></div>
+      <div class="ft"><span class="typed" id="ftext"></span><span class="caret" id="caret"></span><span id="ph" style="color:var(--muted)">Ask Easify AI anything…</span>
+        <div class="send" id="fsend"></div></div>
+    </div>
+  </div>
+
+  <div id="fans"></div>
+  <div id="toast" class="abs glass"><span style="color:var(--green);display:grid">✓</span><span>Default number set to <b style="font-weight:500">(214) 555-0142</b></span><span class="ui" id="undo"></span></div>
+  <div id="center" class="abs headline" style="font-size:72px"></div>
+
+  <div id="montage"></div>
+  <div id="mbot" class="abs"><img src="../assets/bot.png"></div>
+  <div id="botClip" class="abs" style="width:760px;height:720px;left:0;top:0;transform-origin:0 0;display:none;-webkit-mask:url(../assets/botclip-mask.png) 0 0/100% 100% no-repeat;mask:url(../assets/botclip-mask.png) 0 0/100% 100% no-repeat"><video src="../assets/r2.mp4" muted playsinline preload="auto" style="width:760px;height:720px;display:block"></video></div>
+
+  <div id="ripple" class="abs"></div>
+  <div id="cursor" class="abs"></div>
+
+<script src="../lib/anim.js"></script>
+<script src="../lib/appicons.js"></script>
+<script src="../assets/rim.js"></script>
+<script src="../lib/arcs.js"></script>
+<script src="../lib/flowbot.js"></script>
+<script src="../lib/montarcs.js"></script>
+<script type="importmap">{ "imports": { "three": "../node_modules/three/build/three.module.js", "three/addons/": "../node_modules/three/examples/jsm/" } }</script>
+<script>window.READY = false</script>
+<script type="module">
+import { createGlass } from '../lib/glass.js'
+const BEADS = [[-6.2, 2.6, -3, .42, 0xE35A6A], [7.3, -3.3, -2, .5, 0x6F98C2], [-6.8, -1.6, -1, .3, 0xF2C94C], [5.6, 3.1, -4, .36, 0xF2C94C], [-2.8, 3.6, -6, .26, 0x6F98C2], [7.0, 1.0, -5, .3, 0xE35A6A]]   // v20: the intro's beads
+window.GLASS = createGlass(document.getElementById('gl'), { beads: BEADS })
+window.READY = true
+</script>
+<script>
+$('cursor').innerHTML = CURSOR_SVG
+$('fsend').innerHTML = svg('arrow')
+$('undo').innerHTML = svg('undo') + 'Undo'
+
+// ---------------- story timeline (seconds) ----------------
+const SC = [
+  { a: 0,    b: 7.6,  k: 'Phone numbers', c: 'var(--blue)',   h: 'A local number,<br><span class="grad">in seconds.</span>', s: 'Ask for a city or area code. Easify AI finds it and sets it up.', st: 'Looking at Phone numbers' },
+  { a: 7.6,  b: 14.6, k: 'Contacts',      c: 'var(--yellow)', h: 'Bring your<br><span class="grad">customers in.</span>', s: 'Drop a spreadsheet. Every column is matched for you.', st: 'Looking at Contacts' },
+  { a: 14.6, b: 25.2, k: 'SMS campaigns', c: 'var(--rose)',   h: 'Your first campaign.<br><span class="grad">One sentence.</span>', s: 'Audience, number, message and schedule, built for you to approve.', st: 'Working on a campaign' },
+  { a: 25.2, b: 32.2, k: 'Chat',          c: 'var(--mauve)',  h: 'Replies?<br><span class="grad">Answer in a tap.</span>', s: 'Easify AI drafts the reply. You send it.', st: 'Looking at Chat' },
+  { a: 32.2, b: 38.2, k: 'Your account',  c: 'var(--green)',  h: 'Ready to send?<br><span class="grad">Just ask.</span>', s: '10DLC, credits and numbers, checked in one answer.', st: 'Looking at your account' },
+]
+const T_CTRL = 38.2, T_MONT = 45.4
+window.DURATION = 51.5
+
+// Left text per scene: kicker / headline / sub switch with word reveals.
+function leftText(t) {
+  const sc = SC.find(s => t >= s.a - .01 && t < s.b) || (t < T_CTRL ? SC[SC.length - 1] : null)
+  const L = $('left')
+  if (!sc) { L.style.opacity = 0; return }
+  L.style.opacity = 1
+  if (L.dataset.k !== sc.k) {
+    L.dataset.k = sc.k
+    $('ktext').textContent = sc.k; $('kdot').style.background = sc.c
+    $('head').innerHTML = sc.h.split('<br>').map(line => line.includes('class=') ? gradWords(line.replace(/<[^>]+>/g, '')) : wrapWords(line)).join('<br>')
+    $('sub').innerHTML = wrapWords(sc.s)
+    $('sub').style.top = `${$('head').offsetTop + $('head').offsetHeight + 34}px`
+    smoothGrad($('head'))
+    $('status').textContent = sc.st
+  }
+  const out = sc.b - .55
+  inout($('kick'), t, sc.a + .15, out, 20)
+  words($('head'), t, sc.a + .3, .09, out)
+  words($('sub'), t, sc.a + .75, .03, out, .5)
+}
+
+// ---------------- chat threads ----------------
+const body = $('body')
+const AREA = 652 - 40
+const threads = []
+function thread(a, b) { const el = h('<div class="thread"><div class="stack"></div></div>'); body.appendChild(el); const c = new Chat(el.firstElementChild, AREA); c.a = a; c.b = b; c.wrap = el; threads.push(c); return c }
+const act = (txt, done) => `<div class="act"><span class="ic"></span><span class="tx">${txt}</span><span class="dn" style="color:var(--ink2)">${done ? ' · ' + done : ''}</span></div>`
+function actUpdate(tDone) { return (t, el) => {
+  const ok = t >= tDone, ic = el.querySelector('.ic')
+  ic.className = 'ic ' + (ok ? 'ok' : 'spin'); ic.innerHTML = ok ? svg('check') : ''
+  ic.style.transform = ok ? '' : `rotate(${t * 400}deg)`
+  el.querySelector('.dn').style.opacity = ok ? eO(p(t, tDone, tDone + .3)) : 0
+} }
+const btnPress = (sel, tClick, doneLabel) => (t, el) => {
+  const b = el.querySelector(sel); if (!b) return
+  const pr = bump(t, tClick - .05, tClick + .04, tClick + .2)
+  b.style.transform = `scale(${1 - pr * .08})`
+  if (t >= tClick + .12) { b.classList.add('done'); b.innerHTML = svg('check', 'width="18" height="18"') + doneLabel }
+}
+const ico = (name, bg, fg) => `<span class="ico" style="background:${bg};color:${fg}">${icon(name)}</span>`   // v21: app icons
+
+// A · Number
+const A = thread(0, 7.4)
+A.add(`<div class="u"><span>Get me a local number in Dallas</span></div>`, .35)
+A.add(act('Searching Dallas numbers', '3 found'), 1.1, { update: actUpdate(2.0), out: 3.45, collapse: true })
+A.add(`<div class="card solid"><h4>${ico('side-phone-numbers', 'rgba(111,152,194,.14)', 'var(--blue)')}Numbers in Dallas, TX</h4>
+  <div class="lrow" id="n1"><span class="dot app">${icon('phone')}</span><div><b>(214) 555-0142</b><small>Dallas, TX · SMS &amp; calls</small></div><span class="tag">Local</span></div>
+  <div class="lrow alt"><span class="dot app">${icon('phone')}</span><div><b>(214) 555-0187</b><small>Dallas, TX · SMS &amp; calls</small></div><span class="tag">Local</span></div>
+  <div class="lrow alt"><span class="dot app">${icon('phone')}</span><div><b>(469) 555-0123</b><small>Dallas, TX · SMS &amp; calls</small></div><span class="tag">Local</span></div></div>`, 2.1,
+  { update: (t, el) => { el.querySelector('#n1').classList.toggle('hl', t >= 3.25)
+    const k = eIO(p(t, 3.45, 3.95)); el.querySelectorAll('.alt').forEach(r => Object.assign(r.style, { maxHeight: `${72 * (1 - k)}px`, paddingTop: `${14 * (1 - k)}px`, paddingBottom: `${14 * (1 - k)}px`, opacity: 1 - k, overflow: 'hidden' })) } })
+A.add(`<div class="card solid"><h4>${ico('phone', 'rgba(251,192,45,.16)', 'var(--rose)')}Add this number?</h4>
+  <div class="rows"><div class="row"><span>Number</span><span>(214) 555-0142</span></div><div class="row"><span>Location</span><span>Dallas, TX</span></div><div class="row"><span>Works for</span><span>SMS &amp; calls</span></div></div>
+  <div class="btns"><span class="btn pri" id="addBtn">Add number</span><span class="btn">Not now</span></div></div>`, 3.6, { update: btnPress('#addBtn', 4.95, 'Added') })
+A.add(act('(214) 555-0142 is yours. It’s now your default number.'), 5.55, { update: actUpdate(5.6) })
+
+// B · Contacts
+const B = thread(7.6, 14.4)
+B.add(`<div class="u" style="flex-direction:column;align-items:flex-end;gap:10px"><div class="filechip"><svg class="fi" viewBox="0 0 46 56"><defs><linearGradient id="csvG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3DB077"/><stop offset="1" stop-color="#1F8A55"/></linearGradient></defs><path d="M6 0h24l16 16v34a6 6 0 0 1-6 6H6a6 6 0 0 1-6-6V6a6 6 0 0 1 6-6z" fill="url(#csvG)"/><path d="M30 0l16 16H36a6 6 0 0 1-6-6z" fill="#fff" fill-opacity=".38"/><g stroke="#fff" stroke-opacity=".9" stroke-width="1.6" fill="none"><rect x="9" y="20" width="22" height="15" rx="2"/><path d="M9 25h22M9 30h22M18 20v15"/></g><text x="23" y="48.5" text-anchor="middle" font-family="Poppins" font-weight="700" font-size="10.5" letter-spacing=".6" fill="#fff">CSV</text></svg><div>fernway-members.csv<small>248 rows · 12 KB</small></div></div><span style="max-width:640px;background:var(--ink);color:#fff;font-size:23px;padding:16px 24px;border-radius:26px 26px 8px 26px">Add these to Premier Members</span></div>`, 8.25)
+B.add(act('Reading your file', '248 rows · 4 columns'), 9.0, { update: actUpdate(9.7) })
+B.add(`<div class="card solid"><h4>${ico('side-contacts', 'rgba(242,201,76,.2)', '#B8891A')}Import contacts</h4>
+  <div class="map"><span class="from">First Name</span><span class="to">→ First name</span><span class="ck">${svg('check')}</span></div>
+  <div class="map"><span class="from">Mobile</span><span class="to">→ Phone</span><span class="ck">${svg('check')}</span></div>
+  <div class="map"><span class="from">Email</span><span class="to">→ Email</span><span class="ck">${svg('check')}</span></div>
+  <div class="map"><span class="from">Account Type</span><span class="to">→ Account type (custom field)</span><span class="ck">${svg('check')}</span></div>
+  <div class="prog"><i></i></div><div class="note" id="impNote">Importing…</div></div>`, 9.85, { update: (t, el) => {
+    el.querySelectorAll('.ck').forEach((c, i) => { const k = eOB(p(t, 10.2 + i * .22, 10.5 + i * .22)); c.style.transform = `scale(${k})`; c.style.opacity = k })
+    const pk = eIO(p(t, 11.1, 12.6)); el.querySelector('.prog i').style.width = `${pk * 100}%`
+    const n = el.querySelector('#impNote'); n.textContent = pk < 1 ? `Importing… ${Math.round(pk * 248)} of 248` : '248 contacts added to Premier Members'
+    n.style.color = pk < 1 ? 'var(--muted)' : '#1E8F57'
+  } })
+
+// C · Campaign
+const C = thread(14.6, 25.0)
+C.add(`<div class="u"><span>Text members about the new savings rate, tomorrow at 10am</span></div>`, 16.3)
+C.add(`<div class="plan"><span class="st" data-i="0"><i></i>Recipients</span><span class="bar"></span><span class="st" data-i="1"><i></i>Sending number</span><span class="bar"></span><span class="st" data-i="2"><i></i>Message</span><span class="bar"></span><span class="st" data-i="3"><i></i>Schedule</span></div>`, 16.9,
+  { update: (t, el) => { const done = [17.5, 18.0, 18.7, 22.0]; el.querySelectorAll('.st').forEach((s, i) => {
+      const d = t >= done[i], now = !d && (i === 0 || t >= done[i - 1]); s.className = 'st' + (d ? ' done' : now ? ' now' : '')
+      s.querySelector('i').innerHTML = d ? svg('check', 'width="12" height="12" style="color:#fff"') : '' }) } })
+C.add(act('Building your campaign', 'draft ready'), 17.1, { update: actUpdate(18.6) })
+C.add(`<div class="card solid"><h4>${ico('side-sms', 'rgba(227,90,106,.12)', 'var(--rose)')}New Savings Rate <span style="font-size:15px;color:var(--muted);font-weight:400;margin-left:4px">· Draft</span></h4>
+  <div class="rows"><div class="row"><span>To</span><span>Premier Members · 248</span></div><div class="row"><span>From</span><span>(214) 555-0142</span></div></div>
+  <div class="msgbox">Fernway: High-Yield Savings now earns 4.10% APY (variable). Open one in the app in 2 minutes. Reply STOP to opt out.</div>
+  <div class="row" style="border:0;padding-bottom:0"><span>Estimated cost</span><span>about 248 credits</span></div></div>`, 18.85)
+C.add(`<div class="card solid"><h4>${ico('sms-scheduled', 'rgba(111,152,194,.14)', 'var(--blue)')}Schedule this campaign?</h4>
+  <div class="rows"><div class="row"><span>When</span><span>Tomorrow, 10:00 AM</span></div><div class="row"><span>Recipients</span><span>248 people</span></div></div>
+  <div class="btns"><span class="btn pri" id="schBtn">Schedule</span><span class="btn">Send now</span><span class="btn">Not now</span></div></div>`, 20.3, { update: btnPress('#schBtn', 21.85, 'Scheduled') })
+C.add(act('Scheduled for tomorrow at 10:00 AM. I’ll show you how it does.'), 22.5, { update: actUpdate(22.55) })
+
+// D · Replies
+const D = thread(25.2, 32.0)
+D.add(act('2 new replies to New Savings Rate'), 25.9, { update: actUpdate(25.95) })
+D.add(`<div class="card solid"><h4>${ico('side-chat-sms', 'rgba(176,122,155,.15)', 'var(--mauve)')}Suggested reply to Sarah M.</h4>
+  <div class="msgbox">Yes! It’s for every member, and you can move money from checking right in the app ✨</div>
+  <div class="btns"><span class="btn pri" id="repBtn">Send reply</span><span class="btn">Edit</span></div></div>`, 26.9, { update: btnPress('#repBtn', 28.55, 'Sent') })
+D.add(act('Sent to Sarah M. · uses 1 credit'), 29.2, { update: actUpdate(29.25) })
+D.add(`<div class="card solid"><h4>${ico('side-sms', 'rgba(227,90,106,.12)', 'var(--rose)')}New Savings Rate so far</h4><div class="tiles">
+  <div class="tile"><span class="sic" style="color:#16A34A">${icon('sms-delivered')}</span><b class="cnt" data-n="246">0</b><small>Delivered</small></div>
+  <div class="tile"><span class="sic" style="color:#53B2FF">${icon('sms-received')}</span><b class="cnt" data-n="31">0</b><small>Replies</small></div>
+  <div class="tile"><span class="sic" style="color:#AB64FF">${icon('sms-success')}</span><b class="cnt" data-n="14">0</b><small>Accounts opened</small></div></div></div>`, 29.9,
+  { update: (t, el) => el.querySelectorAll('.cnt').forEach(c => c.textContent = Math.round(eO(p(t, 30.1, 31.2)) * c.dataset.n)) })
+
+// E · Ready
+const E = thread(32.2, 38.0)
+E.add(`<div class="u"><span>Am I ready to send?</span></div>`, 33.35)
+E.add(act('Checking your account', 'all good'), 33.8, { update: actUpdate(34.5) })
+E.add(`<div class="card solid"><h4>${ico('side-trust-center', 'rgba(52,196,124,.14)', 'var(--green)')}You’re ready to send</h4><div class="tiles">
+  <div class="tile"><svg class="ring" viewBox="0 0 80 80"><circle cx="40" cy="40" r="32" fill="none" stroke="rgba(13,14,18,.08)" stroke-width="8"/><circle id="ringArc" cx="40" cy="40" r="32" fill="none" stroke="url(#rg)" stroke-width="8" stroke-linecap="round" transform="rotate(-90 40 40)" stroke-dasharray="201" stroke-dashoffset="201"/><defs><linearGradient id="rg"><stop offset="0" stop-color="#E35A6A"/><stop offset="1" stop-color="#6F98C2"/></linearGradient></defs><text x="40" y="46" text-anchor="middle" font-size="17" font-family="Poppins" font-weight="500" fill="#0B0B0C" id="ringTx">0%</text></svg><b style="font-size:20px">10DLC</b><small>Approved</small></div>
+  <div class="tile"><span class="tic">${icon('credits')}</span><b id="cred" style="font-size:20px">0</b><small>Credits</small></div>
+  <div class="tile"><span class="tic">${icon('phone')}</span><b style="font-size:20px">(214) 555-0142</b><small>Default number</small></div></div></div>`, 34.6,
+  { update: (t, el) => { const k = eIO(p(t, 34.9, 36.0)); el.querySelector('#ringArc').setAttribute('stroke-dashoffset', 201 * (1 - k)); el.querySelector('#ringTx').textContent = Math.round(k * 100) + '%'
+      el.querySelector('#cred').textContent = Math.round(eO(p(t, 35.0, 36.2)) * 4820).toLocaleString('en-US') } })
+E.add(`<div class="card solid"><h4>${ico('sms-scheduled', 'rgba(111,152,194,.14)', 'var(--blue)')}You’re all set. Up next</h4>
+  <div class="rows"><div class="row"><span>New Savings Rate</span><span>Tomorrow, 10:00 AM</span></div><div class="row"><span>Replies</span><span>Drafted for you as they come in</span></div></div></div>`, 36.3)
+
+// Footer typing per thread: [text, typeStart, typeEnd, sendAt]
+const TYPING = [
+  ['Add these to Premier Members', 7.85, 8.1, 8.2],
+  ['Text members about the new savings rate, tomorrow at 10am', 14.9, 16.1, 16.25],
+  ['Am I ready to send?', 32.5, 33.15, 33.3],
+]
+
+// ---------------- control fan ----------------
+const FAN = [
+  { i: 'side-sms', bg: 'rgba(227,90,106,.12)', fg: 'var(--rose)', t: 'Send to 248 people?', r: [['Campaign', 'New Savings Rate'], ['From', '(214) 555-0142']], y: 'Send' },
+  { i: 'credits', bg: 'rgba(242,201,76,.2)', fg: '#B8891A', t: 'Use 248 credits?', r: [['Balance after', '4,572 credits'], ['For', 'New Savings Rate']], y: 'Continue' },
+  { i: 'trash', bg: 'rgba(111,152,194,.14)', fg: 'var(--blue)', t: 'Delete 3 old drafts?', r: [['Drafts', 'Spring, Promo, Test'], ['Can’t be undone', '']], y: 'Delete' },
+]
+$('fans').innerHTML = FAN.map((f, i) => `<div class="abs card glass fan" id="fan${i}"><h4>${ico(f.i, f.bg, f.fg)}${f.t}</h4><div class="rows">${f.r.map(r => `<div class="row"><span>${r[0]}</span><span>${r[1]}</span></div>`).join('')}</div><div class="btns"><span class="btn pri">${f.y}</span><span class="btn" id="fanNo${i}">Not now</span></div><div class="folded" id="fold${i}">${svg('check', 'width="22" height="22" style="color:var(--green)"')}Nothing deleted</div></div>`).join('')
+
+// ---------------- montage ----------------
+const MT = [
+  { i: 'phone', c: 'var(--blue)', t: '(214) 555-0142 added' },   // v21: the app's own icons
+  { i: 'side-contacts', c: '#B8891A', t: '248 contacts imported' },
+  { i: 'sms-scheduled', c: 'var(--rose)', t: 'Savings campaign scheduled' },
+  { i: 'side-chat-sms', c: 'var(--mauve)', t: 'Reply sent to Sarah' },
+  { i: 'side-trust-center', c: 'var(--green)', t: '10DLC approved' },
+  { i: 'side-ai-replies', c: 'var(--blue)', t: 'Ready in minutes' },
+]
+$('montage').innerHTML = MT.map((m, i) => `<div class="abs mt glass" id="mt${i}"><span class="mi" style="background:rgba(255,255,255,.8);color:${m.c}">${icon(m.i)}</span>${m.t}</div>`).join('')
+const BOT = { cx: 618, cy: 460 }
+
+// Camera push-ins: [start, end, scale, focus y %]
+const CAM = [[3.5, 6.6, 1.1, 78], [10.0, 13.6, 1.08, 62], [20.4, 23.7, 1.09, 82], [26.9, 31.3, 1.08, 40], [34.6, 37.6, 1.1, 48]]
+function cam(t) {
+  let s = 1, oy = 50
+  for (const [a, b, sc, y] of CAM) { const k = eIO(p(t, a, a + 1.1)) * (1 - eIO(p(t, b, b + .8))); if (k > 0) { s = 1 + (sc - 1) * k; oy = y } }
+  $('panelWrap').style.transform = `scale(${s})`; $('panelWrap').style.transformOrigin = `50% ${oy}%`
+}
+let measured = false
+window.render = function (t) {
+  if (!measured) { threads.forEach(c => c.measure()); measured = true }
+
+  // Glass background: spread arcs, soft focus; gathers back around the bot in the montage
+  const mk = eIO(p(t, T_MONT, T_MONT + 1.6))
+  const G = window.GLASS
+  const c = G.px(960, lerp(540, 470, mk))
+  // v20: open on the intro's arcs exactly where s02i leaves them (its clock 12.8 + t); they fly on out while the
+  // soft-focus logo arcs grow in behind, and the blur comes in with them. The dot grid stays sharp on top.
+  const ia = p(t, 0, 1.6), grow = eO(p(t, .25, 1.5)), bl = lerp(7, 0, mk) * eIO(p(t, .3, 1.4))
+  // v21: in the montage the soft logo arcs leave (out and away) and the intro's three-arc ring swirls in around the bot
+  const mo = eIO(p(t, T_MONT - .7, T_MONT + .35)), kIn = eO(p(t, T_MONT + .3, T_MONT + 1.6))
+  const intro = ia < 1 ? arcTubes(12.8 + t, 2.4 * eIO(p(t, .3, 1.6))) : []
+  const ring = t >= T_MONT ? montArcs(t - T_MONT, { kIn }) : []
+  G.draw(t + 14, { x: c.x, y: c.y, z: lerp(-3, 2, mo), scale: Math.max(.001, 1.35 * grow * (1 + .5 * mo) * (1 - mo)), spin: .04 * (t + 14) + Math.sin(t * .1) * .1, tilt: .12,
+    spread: 1 + mo, beadsIn: 1, tubes: [...intro, ...ring], logoToo: mo < 1 })
+  $('gl').style.filter = `blur(${bl}px)`
+  $('dots').style.opacity = bl / 7
+
+  leftText(t)
+  cam(t)
+
+  // Panel: present from the start (continues from the ask pill), slight 3D drift; steps back for the control fan
+  const back = eIO(p(t, T_CTRL, T_CTRL + 1)), gone = eIO(p(t, T_MONT - .4, T_MONT + .4))
+  const pe = eO(p(t, 0, .8))
+  const P = $('panel')
+  P.style.transform = `translateX(${(1 - pe) * 120 + back * 160}px) rotateY(${-7 + Math.sin(t * .25) * 2 + back * -10}deg) rotateX(${2 + Math.sin(t * .2) * 1}deg) scale(${(.94 + .06 * pe) * (1 - back * .14)})`
+  P.style.opacity = pe * (1 - back) * (1 - gone)
+  P.style.filter = `blur(${back * 5}px)`
+
+  // Threads: only the current one shows
+  for (const th of threads) {
+    const vis = t >= th.a && t < th.b + .5
+    th.wrap.style.display = vis ? '' : 'none'
+    if (vis) { th.update(t); th.wrap.style.opacity = 1 - eIO(p(t, th.b, th.b + .4)) }
+  }
+
+  // Footer typing
+  const ty = TYPING.find(x => t >= x[1] - .2 && t < x[3] + .05)
+  const txt = ty ? typed(ty[0], t, ty[1], ty[2]) : ''
+  $('ftext').textContent = txt; $('ph').style.display = txt ? 'none' : ''
+  $('caret').style.display = txt ? 'inline-block' : 'none'
+  $('fsend').className = 'send' + (txt ? ' on' : '')
+  if (ty) $('fsend').style.transform = `scale(${1 - bump(t, ty[3] - .1, ty[3] - .02, ty[3] + .05) * .15})`
+
+  // Phone (replies scene)
+  const ph = $('phone'), pk = eO(p(t, 25.25, 26.0)), po = eIO(p(t, 31.6, 32.1))
+  ph.style.opacity = pk * (1 - po)
+  ph.style.transform = `translateY(${(1 - pk) * 160 + po * 60}px) rotate(${-6 + (1 - pk) * -4}deg)`
+  ph.style.display = pk > 0 && po < 1 ? '' : 'none'
+  ;[['sms1', 25.7], ['sms2', 26.25], ['sms3', 28.75], ['sms4', 30.0]].forEach(([id, a]) => { const k = eOB(p(t, a, a + .4)); $(id).style.opacity = p(t, a, a + .15); $(id).style.transform = `scale(${.6 + .4 * k})`; $(id).style.display = t >= a ? '' : 'none' })
+  $('left').style.transform = t > 25.2 && t < 32.2 ? `translateY(${-eIO(p(t, 25.2, 25.8)) * 110 + eIO(p(t, 31.6, 32.2)) * 110}px)` : ''
+
+  // Control fan
+  const ctrl = t >= T_CTRL && t < T_MONT + .5
+  $('center').style.display = ctrl || t >= T_MONT ? '' : 'none'
+  if (t >= T_CTRL && t < T_MONT) {
+    $('center').style.top = '120px'
+    if ($('center').dataset.s !== 'c') { $('center').dataset.s = 'c'; $('center').innerHTML = wrapWords('Nothing sends, spends or deletes') + '<br>' + gradWords('without your yes.'); smoothGrad($('center')) }
+    words($('center'), t, T_CTRL + .3, .08, T_MONT - .6)
+  }
+  FAN.forEach((f, i) => {
+    const el = $('fan' + i), a = T_CTRL + .7 + i * .22
+    const k = eOB(p(t, a, a + .8)), o = 1 - eIO(p(t, T_MONT - .5, T_MONT))
+    el.style.display = t >= a && t < T_MONT ? '' : 'none'
+    const x = 960 - 235 + (i - 1) * 500, rot = (i - 1) * 4
+    el.style.left = `${x}px`; el.style.top = `${430 + Math.abs(i - 1) * 24}px`
+    el.style.opacity = p(t, a, a + .3) * o
+    el.style.transform = `translateY(${(1 - k) * 120}px) rotate(${rot * k}deg) scale(${.9 + .1 * k})`
+    const fold = $('fold' + i)
+    fold.style.opacity = i === 2 ? eO(p(t, 41.15, 41.5)) : 0
+    if (i === 2) el.style.transform += ` scale(${1 - eIO(p(t, 41.2, 41.7)) * .05})`
+  })
+  const toast = $('toast'), tk = eOB(p(t, 42.3, 42.9)), to = 1 - eIO(p(t, T_MONT - .5, T_MONT))
+  toast.style.display = t >= 42.3 && t < T_MONT ? '' : 'none'
+  toast.style.opacity = p(t, 42.3, 42.6) * to
+  toast.style.transform = `translateX(-50%) translateY(${(1 - tk) * 60}px)`
+  $('undo').style.transform = `scale(${1 - bump(t, 43.6, 43.7, 43.85) * .1})`
+
+  // Montage: bot in the centre, the day's wins orbit as glass pills
+  const mb = $('mbot'), bk = eOB(p(t, T_MONT + .1, T_MONT + 1.1))
+  mb.style.display = t >= T_MONT ? '' : 'none'
+  const bs = .34 * (.6 + .4 * bk), bx = 960, by = 470 + Math.sin((t - T_MONT) * 1.6) * 6
+  mb.style.opacity = p(t, T_MONT + .1, T_MONT + .5)
+  mb.style.transform = `translate(${bx - BOT.cx * bs}px, ${by - BOT.cy * bs}px) scale(${bs})`
+  window._mb = { x: bx, y: by, s: bs, op: +mb.style.opacity }
+  MT.forEach((m, i) => {
+    const el = $('mt' + i), a = T_MONT + .5 + i * .18, k = eO(p(t, a, a + .9))
+    el.style.display = t >= a ? '' : 'none'
+    const ang = -Math.PI / 2 + i / MT.length * Math.PI * 2 + (t - T_MONT) * .07
+    const rx = lerp(200, 560, k), ry = lerp(110, 290, k)
+    const w = el.offsetWidth
+    el.style.left = `${960 + Math.cos(ang) * rx - w / 2}px`; el.style.top = `${470 + Math.sin(ang) * ry - 38}px`
+    el.style.opacity = p(t, a, a + .4)
+    el.style.transform = `scale(${.7 + .3 * k})`
+  })
+  if (t >= T_MONT) {
+    $('center').style.top = '850px'
+    if ($('center').dataset.s !== 'm') { $('center').dataset.s = 'm'; $('center').innerHTML = wrapWords('From sign-up to your first campaign,') + '<br>' + gradWords('in minutes.'); $('center').style.fontSize = '58px'; $('center').style.textShadow = '0 0 28px rgba(255,255,255,.95), 0 0 60px rgba(255,255,255,.8)'; smoothGrad($('center')) }
+    words($('center'), t, T_MONT + 1.2, .08)
+  }
+
+  // Cursor clicks on the real buttons
+  const at = (el, dx = 0, dy = 0) => { if (!el) return [0, 0]; const r = el.getBoundingClientRect(); return [r.left + r.width * .5 + dx, r.top + r.height * .5 + dy] }
+  const q = s => document.querySelector(s)
+  const keys = []
+  const add = (tt, el, click, dx, dy) => { const [x, y] = at(el, dx, dy); keys.push([tt, x, y, click]) }
+  if (t < 7.6) { add(2.6, q('#n1'), false, 160, 60); add(3.25, q('#n1'), true, 120, 4); add(4.95, q('#addBtn'), true, 20, 6) }
+  else if (t >= 19.6 && t < 25.2) { add(20.8, q('#schBtn'), false, 120, 90); add(21.85, q('#schBtn'), true, 10, 6) }
+  else if (t >= 27.6 && t < 32.2) { add(27.9, q('#repBtn'), false, 140, 100); add(28.55, q('#repBtn'), true, 10, 6) }
+  else if (t >= 39.8 && t < T_MONT) { add(40.3, q('#fanNo2'), false, 80, 120); add(41.1, q('#fanNo2'), true, 10, 6); add(43.4, q("#undo"), false, 8, 6) }
+  cursor(t, keys)
+}
+
+// ---- Flow bot reaction clip (cropped 760x720 around the bot, masked by the bot's own outline) ----
+// Clip px per bot.png px = 1000/1200; bot anchor (618,460) in bot.png = (375, 298.3) in the crop.
+const BC = { ax: 375, ay: 298.3, k: 1000 / 1200 }
+async function botClip(src, show, x, y, s, op = 1) {
+  const el = document.getElementById('botClip'), v = el.firstElementChild
+  el.style.display = show ? '' : 'none'
+  if (!show) return
+  if (v.readyState < 2) await new Promise(r => v.addEventListener('loadeddata', r, { once: true }))
+  const target = Math.min(Math.max(src, 0), v.duration - .001)
+  if (Math.abs(v.currentTime - target) > 1e-4) await new Promise(r => { v.addEventListener('seeked', r, { once: true }); v.currentTime = target })
+  const c = s / BC.k
+  el.style.transform = `translate(${x - BC.ax * c}px, ${y - BC.ay * c}px) scale(${c})`
+  el.style.opacity = op
+}
+
+// v21: the Flow shot (front-facing nod, as in the intro) instead of the cut-out + the R2 look-around clip
+const FB = window.createFlowBot($('fbot'), $('fbv')), FB_SPEED = .8, FB_T0 = 45.5
+const _render3 = window.render
+window.render = async function (t) {
+  _render3(t)
+  const m = window._mb
+  $('mbot').style.display = 'none'
+  await FB(m.x, m.y, m.s, t >= T_MONT ? m.op : 0, .15 + Math.max(0, t - FB_T0) * FB_SPEED)
+}
+</script>
+</body>
+</html>
