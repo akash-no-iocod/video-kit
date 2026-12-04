@@ -1,0 +1,144 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<style>
+  * { box-sizing: border-box; margin: 0; }
+  html, body { width: 1920px; height: 1080px; overflow: hidden; background: #06070B; }
+  .abs { position: absolute; }
+  /* Premium dark stage: a quiet deep-space backdrop (lib/galaxy.js), darkest right behind the hero */
+  #sky { left: 0; top: 0; width: 1920px; height: 1080px; }
+  #floor { left: 0; right: 0; top: 830px; height: 250px;
+    background: linear-gradient(180deg, rgba(255,255,255,.035), rgba(255,255,255,0) 70%); }
+  #horizon { left: 15%; right: 15%; top: 829px; height: 2px; border-radius: 2px;
+    background: linear-gradient(90deg, transparent, rgba(255,255,255,.10), transparent); filter: blur(1px); }
+  #stage { left: 0; top: 0; width: 1920px; height: 1080px; transform-origin: 960px 540px; mix-blend-mode: screen; }
+  #stage video { width: 1920px; height: 1080px; display: block; filter: brightness(1.04) contrast(1.12);
+    -webkit-mask-image: radial-gradient(ellipse 50% 54% at 50% 50%, #000 74%, transparent 100%); mask-image: radial-gradient(ellipse 50% 54% at 50% 50%, #000 74%, transparent 100%); }
+  #refl { left: 0; top: 0; width: 1920px; height: 1080px; mix-blend-mode: screen; opacity: .16; filter: blur(3px);
+    -webkit-mask-image: linear-gradient(180deg, transparent 0, transparent 829px, #000 833px, transparent 1040px); }
+  #refl canvas { width: 1920px; height: 1080px; }
+  #burst { border-radius: 50%; mix-blend-mode: screen; pointer-events: none;
+    background: radial-gradient(circle, rgba(255,240,230,.55) 0%, rgba(227,90,106,.18) 25%, rgba(111,152,194,.12) 45%, transparent 70%); }
+  #dust { inset: 0; mix-blend-mode: screen; }
+  #grain { inset: 0; opacity: .07; mix-blend-mode: overlay; }
+  #vig { inset: 0; background: radial-gradient(ellipse at 50% 48%, transparent 55%, rgba(0,0,0,.55) 100%); }
+  /* v10: faint outlines of the logo in two corners, as on the app's dark login screen */
+  .lines { position: absolute; overflow: visible; opacity: .085; }
+</style>
+</head>
+<body>
+  <canvas id="sky" class="abs" width="1920" height="1080"></canvas>
+  <svg id="lnA" class="lines" viewBox="0 0 16 16"><g fill="none" stroke="#fff" stroke-width="1.4" vector-effect="non-scaling-stroke"><path vector-effect="non-scaling-stroke" d="M7.9842 1.32541C7.9842 1.6416 7.96914 1.95859 7.98895 2.2732C8.0056 2.54343 7.95567 2.65041 7.63551 2.66072C4.59561 2.75977 2.30539 5.15936 2.35373 8.16835C2.3989 11.0014 4.78501 13.3812 7.62521 13.4121C7.88356 13.4153 8.00084 13.4557 7.99054 13.7513C7.96835 14.409 7.97707 15.0683 7.98737 15.7261C7.99133 15.9567 7.91208 16.0122 7.68465 15.9979C3.75005 15.7618 0.676872 13.0484 0.0904477 9.15259C-0.53877 4.97234 2.18176 1.14948 6.17183 0.218336C6.66157 0.104221 7.15528 0.0432012 7.65453 0.00278541C7.91288 -0.0178187 8.00718 0.0741073 7.98895 0.337998C7.96676 0.666079 7.98341 0.996537 7.98341 1.32541H7.9842Z"/><path vector-effect="non-scaling-stroke" d="M15.5661 7.18798C14.7752 7.22047 13.9844 7.22126 13.1935 7.18719C13.1626 7.16104 13.1317 7.13488 13.1008 7.10794C12.9454 6.22196 12.6966 5.37403 12.1514 4.63624C11.4207 3.64724 10.4714 2.9784 9.27394 2.68836C9.04095 2.63209 8.97676 2.54413 8.98231 2.32224C8.99499 1.78336 9.00529 1.24211 8.97914 0.704025C8.96488 0.402096 9.08771 0.354548 9.34368 0.381492C11.4049 0.597042 13.0706 1.51472 14.3061 3.18048C15.1683 4.34303 15.5915 5.66407 15.6343 7.10794C15.6113 7.13488 15.5891 7.16183 15.5661 7.18798Z"/><path vector-effect="non-scaling-stroke" d="M4.18806 7.61642C4.6572 7.61642 4.93773 7.83778 5.02966 8.28051C5.29989 9.58174 6.57497 10.5691 7.8754 10.4836C9.30026 10.3901 10.4343 9.29566 10.508 7.91201C10.5214 7.66318 10.5856 7.59819 10.8226 7.61087C11.1776 7.62989 11.5342 7.62197 11.89 7.61404C12.0889 7.60929 12.1682 7.6608 12.1492 7.88507C12.0026 9.59283 11.2046 10.8869 9.65607 11.639C8.11948 12.3847 6.60667 12.2302 5.20559 11.2626C4.12783 10.5184 3.55013 9.45098 3.38212 8.16322C3.31159 7.61959 3.32903 7.61721 3.87107 7.61721C3.97647 7.61721 4.08187 7.61721 4.18727 7.61721L4.18806 7.61642Z"/></g></svg>
+  <svg id="lnB" class="lines" viewBox="0 0 16 16"><g fill="none" stroke="#fff" stroke-width="1.4" vector-effect="non-scaling-stroke"><path vector-effect="non-scaling-stroke" d="M7.9842 1.32541C7.9842 1.6416 7.96914 1.95859 7.98895 2.2732C8.0056 2.54343 7.95567 2.65041 7.63551 2.66072C4.59561 2.75977 2.30539 5.15936 2.35373 8.16835C2.3989 11.0014 4.78501 13.3812 7.62521 13.4121C7.88356 13.4153 8.00084 13.4557 7.99054 13.7513C7.96835 14.409 7.97707 15.0683 7.98737 15.7261C7.99133 15.9567 7.91208 16.0122 7.68465 15.9979C3.75005 15.7618 0.676872 13.0484 0.0904477 9.15259C-0.53877 4.97234 2.18176 1.14948 6.17183 0.218336C6.66157 0.104221 7.15528 0.0432012 7.65453 0.00278541C7.91288 -0.0178187 8.00718 0.0741073 7.98895 0.337998C7.96676 0.666079 7.98341 0.996537 7.98341 1.32541H7.9842Z"/><path vector-effect="non-scaling-stroke" d="M15.5661 7.18798C14.7752 7.22047 13.9844 7.22126 13.1935 7.18719C13.1626 7.16104 13.1317 7.13488 13.1008 7.10794C12.9454 6.22196 12.6966 5.37403 12.1514 4.63624C11.4207 3.64724 10.4714 2.9784 9.27394 2.68836C9.04095 2.63209 8.97676 2.54413 8.98231 2.32224C8.99499 1.78336 9.00529 1.24211 8.97914 0.704025C8.96488 0.402096 9.08771 0.354548 9.34368 0.381492C11.4049 0.597042 13.0706 1.51472 14.3061 3.18048C15.1683 4.34303 15.5915 5.66407 15.6343 7.10794C15.6113 7.13488 15.5891 7.16183 15.5661 7.18798Z"/><path vector-effect="non-scaling-stroke" d="M4.18806 7.61642C4.6572 7.61642 4.93773 7.83778 5.02966 8.28051C5.29989 9.58174 6.57497 10.5691 7.8754 10.4836C9.30026 10.3901 10.4343 9.29566 10.508 7.91201C10.5214 7.66318 10.5856 7.59819 10.8226 7.61087C11.1776 7.62989 11.5342 7.62197 11.89 7.61404C12.0889 7.60929 12.1682 7.6608 12.1492 7.88507C12.0026 9.59283 11.2046 10.8869 9.65607 11.639C8.11948 12.3847 6.60667 12.2302 5.20559 11.2626C4.12783 10.5184 3.55013 9.45098 3.38212 8.16322C3.31159 7.61959 3.32903 7.61721 3.87107 7.61721C3.97647 7.61721 4.08187 7.61721 4.18727 7.61721L4.18806 7.61642Z"/></g></svg>
+  <div id="floor" class="abs"></div>
+  <div id="horizon" class="abs"></div>
+  <div id="refl" class="abs"><canvas id="rc" width="1920" height="1080"></canvas></div>
+  <div id="burst" class="abs"></div>
+  <div id="stage" class="abs"><video id="v" src="../assets/intro-k.mp4" muted playsinline preload="auto"></video></div>
+  <canvas id="dust" class="abs" width="1920" height="1080"></canvas>
+  <svg id="grain" class="abs" width="1920" height="1080"><filter id="n"><feTurbulence id="turb" type="fractalNoise" baseFrequency=".85" numOctaves="2" seed="1"/></filter><rect width="100%" height="100%" filter="url(#n)"/></svg>
+  <div id="vig" class="abs"></div>
+<script src="../lib/galaxy.js"></script>
+<script>
+const $ = id => document.getElementById(id)
+const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v))
+const lerp = (a, b, k) => a + (b - a) * k
+const p = (t, a, b) => clamp((t - a) / (b - a))
+const eIO = k => k < .5 ? 4 * k ** 3 : 1 - (-2 * k + 2) ** 3 / 2
+const bump = (t, a, peak, b) => t < a || t > b ? 0 : t < peak ? eIO(p(t, a, peak)) : 1 - eIO(p(t, peak, b))
+
+// The Flow clip is scaled down and centred; this also sets the pose s02 continues from.
+window.S = .66
+const SY = 30  // nudge down so the bot sits a touch above the horizon line
+const HZ = 830 // floor line
+
+// Seeded dust: slow drifting light specks at three depths
+let seed = 7; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647
+const DUST = Array.from({ length: 40 }, () => ({ x: rnd() * 1920, y: rnd() * 1080, r: .6 + rnd() * 2.2, d: .3 + rnd(), ph: rnd() * 6.28 }))
+
+// v9: the v1 intro (owner's favourite), simplified: no stars, faint haze, soft dark-glass arcs and the floor reflection
+window.SKY = { cx: 960, cy: 535, quietRx: 560, quietRy: 430, hz: HZ, neb: .3, stars: 0 }
+const sky = createGalaxy($('sky'), window.SKY)
+
+
+// Corner logo outlines (login-screen style): slow drift, fade out as the camera moves in
+function lines(cam, a) {
+  const d = (cam - 1) * 600
+  Object.assign($('lnA').style, { left: `${-350 - d * .6}px`, top: `${-1000 - d * .6}px`, width: '1300px', height: '1300px', opacity: .1 * a })
+  Object.assign($('lnB').style, { left: `${1420 + d * .6}px`, top: `${560 + d * .6}px`, width: '1500px', height: '1500px', opacity: .1 * a })
+}
+
+window.READY = false
+const v = $('v')
+v.addEventListener('loadeddata', () => { window.READY = true }, { once: true })
+
+function seek(t) {
+  return new Promise(res => {
+    const target = Math.min(t, v.duration - .001)
+    if (Math.abs(v.currentTime - target) < 1e-4) return res()
+    v.addEventListener('seeked', () => res(), { once: true })
+    v.currentTime = target
+  })
+}
+
+window.render = async function (t) {
+  await seek(t)
+  // Camera: very slow push-in over the whole intro
+  const cam = 1 + .035 * eIO(p(t, 0, 7.9))
+  $('stage').style.transform = `translate(0, ${SY}px) scale(${S * cam})`
+
+  // Reflection on the floor: the stage mirrored about the horizon line
+  const rc = $('rc').getContext('2d')
+  rc.clearRect(0, 0, 1920, 1080)
+  rc.save()
+  const k = S * cam; rc.translate(960, 2 * HZ - 540 - SY); rc.scale(k, -k); rc.translate(-960, -540)
+  rc.filter = 'brightness(1.04) contrast(1.12)'
+  rc.drawImage(v, 0, 0, 1920, 1080)
+  rc.globalCompositeOperation = 'destination-in'
+  const fe = rc.createRadialGradient(960, 540, 300, 960, 540, 760); fe.addColorStop(0, '#000'); fe.addColorStop(1, 'rgba(0,0,0,0)')
+  rc.fillStyle = fe; rc.filter = 'none'; rc.fillRect(-2000, -2000, 6000, 6000)
+  rc.restore()
+
+  // Brand light breathes, and swells as the ring closes (2.0–2.6 s) and the bot forms (4–5.5 s)
+  const swell = bump(t, 1.6, 2.5, 4.2) * .6 + bump(t, 4, 5.2, 7) * .4
+  sky.draw(t, { cam, swell, fade: .72 })   // v10: darker
+  lines(cam, 1)
+
+  // Soft light burst behind the logo when the ring closes, a smaller one on the blink
+  const b = bump(t, 1.9, 2.4, 3.6) + bump(t, 7.05, 7.3, 7.9) * .5
+  const br = 900 + 300 * b
+  Object.assign($('burst').style, { width: `${br}px`, height: `${br}px`, left: `${960 - br / 2}px`, top: `${540 + SY - 40 - br / 2}px`, opacity: b * .8 })
+
+  // Dust drifts up slowly, twinkles, brighter near the swell
+  const dc = $('dust').getContext('2d')
+  dc.clearRect(0, 0, 1920, 1080)
+  for (const s of []) {   // v9: no drifting specks
+    const y = ((s.y - t * 14 * s.d) % 1080 + 1080) % 1080
+    const x = s.x + Math.sin(t * .5 + s.ph) * 12 * s.d
+    const off = clamp((Math.hypot((x - 960) / 620, (y - 535) / 460) - 1) / .35) // fade specks out near the hero
+    if (!off) continue
+    const a = (.18 + .25 * Math.sin(t * 1.3 + s.ph) ** 2) * (.6 + swell * .6) * s.d * off
+    dc.beginPath(); dc.arc(x, y, s.r, 0, 6.29); dc.fillStyle = `rgba(255,244,236,${a})`; dc.fill()
+  }
+  $('turb').setAttribute('seed', String(Math.floor(t * 24) % 50))
+}
+window.DURATION = 7.9
+// v17: time remap (owner: quicker through the bubble/tail shaping, keep the blink). Starts 0.4 s in, 1x through the
+// logo spin, eases up to 2x for the shell + tail forming (~3.9–6.0 s source), eases back to 1x for the eyes and blink,
+// ends at 7.6 s source (where s01b dissolves in).
+{
+  const U0 = .4, U1 = 7.6, sm = x => x <= 0 ? 0 : x >= 1 ? 1 : x * x * (3 - 2 * x)
+  const speed = u => 1 + 1.5 * (sm((u - 3.7) / .45) - sm((u - 6.3) / .35))   // 2.5x until just before the eyes switch on
+  const T = [[0, U0]]; let tt = 0
+  for (let u = U0; u < U1; u += .001) { tt += .001 / speed(u + .0005); T.push([tt, u + .001]) }
+  const srcAt = t => { let lo = 0, hi = T.length - 1; while (hi - lo > 1) { const m = (lo + hi) >> 1; if (T[m][0] <= t) lo = m; else hi = m }
+    const a = T[lo], b = T[hi], k = b[0] > a[0] ? (t - a[0]) / (b[0] - a[0]) : 0; return a[1] + (b[1] - a[1]) * Math.min(1, Math.max(0, k)) }
+  const raw = window.render
+  window.render = t => raw(srcAt(t))
+  window.DURATION = tt
+  window.SRC_AT = srcAt
+}
+</script>
+</body>
+</html>

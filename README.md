@@ -4,6 +4,12 @@ Remotion kit for product tutorial and feature videos. One storyboard per video; 
 layout, timing, crossfades, the chapter bar and voiceover. The `/feature-video` Claude Code
 skill (in `plugin/`, see "Setup") drives the whole flow.
 
+**Launch films:** [`easify-ai/`](easify-ai/README.md) is a second, separate kit for cinematic launch,
+promo and brand films: HTML scenes rendered frame by frame, 3D glass, Google Flow clips, music,
+effects and voice. It holds the full source of the Easify AI launch video and the method behind it
+(concept, Flow reference frames and prompts, sound placement and mixing). The `/launch-video` skill
+in the same plugin drives it.
+
 ## Setup
 
 Needs Node 20.11 or later and ffmpeg (`brew install ffmpeg`). `npm install` also downloads the

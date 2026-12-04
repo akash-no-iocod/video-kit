@@ -8,3 +8,5 @@ out
 !/videos/kit-demo
 /public/videos/*
 !/public/videos/kit-demo
+# easify-ai launch kit: Mixkit files are fetched (scripts/fetch-mixkit.sh), not redistributed
+/easify-ai/audio/mixkit/*.mp3

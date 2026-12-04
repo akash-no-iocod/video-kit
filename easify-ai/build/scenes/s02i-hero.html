@@ -1,0 +1,295 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<style>
+  @font-face { font-family: Poppins; font-weight: 500; src: url(../fonts/poppins-medium.woff2); }
+  @font-face { font-family: Poppins; font-weight: 700; src: url(../fonts/poppins-bold.woff2); }
+  @font-face { font-family: PoppinsXBI; src: url(../fonts/poppins-extrabolditalic.woff); }
+  :root { --ink: #1F1E1C; --rose: #E35A6A; --blue: #6F98C2; --yellow: #F2C94C; --mauve: #B07A9B; }
+  * { box-sizing: border-box; margin: 0; }
+  html, body { width: 1920px; height: 1080px; overflow: hidden; background: #FBF9F7; font-family: Poppins, sans-serif; -webkit-font-smoothing: antialiased; }
+  .abs { position: absolute; }
+  .line { left: 0; right: 0; text-align: center; font-weight: 500; font-size: 88px; letter-spacing: -2px; color: var(--ink); white-space: nowrap; }
+  .line .w { display: inline-block; }
+  /* v17: "easify" set as the brand wordmark (x-height matched to the 88 px line), one gradient on the payoff word */
+  /* v18: the brand unit — the wordmark (and "AI." set to match its bold italic) as one inline SVG with one gradient */
+  .wm svg { height: 92px; vertical-align: -18px; overflow: visible; }
+  .grad { background: linear-gradient(90deg, var(--rose), var(--mauve) 45%, var(--blue) 80%, #D9A93A); -webkit-background-clip: text; background-clip: text; color: transparent; padding-bottom: 8px; }
+  /* v20: the ask pill part (from s02-lights-on.html), so the intro flows straight into it */
+  @font-face { font-family: Poppins; font-weight: 400; src: url(../fonts/poppins-regular.woff2); }
+  #bot { width: 1200px; height: 1200px; left: 0; top: 0; transform-origin: 0 0; }
+  #bot img { width: 100%; height: 100%; -webkit-mask-image: linear-gradient(to bottom, #000 72%, transparent 76%); mask-image: linear-gradient(to bottom, #000 72%, transparent 76%); filter: drop-shadow(0 40px 60px rgba(40, 24, 48, .16)) drop-shadow(0 8px 14px rgba(40, 24, 48, .08)); }
+  #cap { left: 0; right: 0; text-align: center; font-weight: 500; font-size: 64px; letter-spacing: -1.5px; color: var(--ink); }
+  #pill { height: 128px; border-radius: 999px; }
+  #pill .ring { position: absolute; inset: -4px; border-radius: inherit; padding: 4px;
+    -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask-composite: exclude; }
+  #pill .face { position: absolute; inset: 0; border-radius: inherit; background: rgba(255,255,255,.58);
+    -webkit-backdrop-filter: blur(28px) saturate(1.7); backdrop-filter: blur(28px) saturate(1.7);
+    box-shadow: inset 0 2px 0 rgba(255,255,255,.95), inset 0 -2px 6px rgba(255,255,255,.5), inset 0 0 0 1px rgba(255,255,255,.6),
+      0 2px 4px rgba(13,14,18,.05), 0 40px 80px -24px rgba(40,24,48,.30); }
+  #pill .shine { position: absolute; left: 6%; right: 6%; top: 6px; height: 40%; border-radius: 999px;
+    background: linear-gradient(180deg, rgba(255,255,255,.75), rgba(255,255,255,0)); pointer-events: none; }
+  #pill .text { position: absolute; left: 136px; right: 136px; top: 0; bottom: 0; display: flex; align-items: center; font-size: 40px; color: var(--ink); white-space: nowrap; overflow: hidden; }
+  #pill .ph { color: #9A9CA6; font-weight: 400; }
+  #pill .caret { display: inline-block; width: 3px; height: 46px; margin-left: 4px; background: var(--ink); border-radius: 2px; }
+  #send { width: 84px; height: 84px; border-radius: 50%; right: 22px; top: 22px; display: grid; place-items: center; }
+  #send svg { width: 38px; height: 38px; }
+  .chip { height: 64px; padding: 0 30px; border-radius: 999px; background: rgba(255,255,255,.5); border: 1.5px solid rgba(255,255,255,.9);
+    -webkit-backdrop-filter: blur(20px) saturate(1.6); backdrop-filter: blur(20px) saturate(1.6);
+    display: flex; align-items: center; gap: 14px; font-size: 26px; font-weight: 400; color: var(--ink); white-space: nowrap;
+    box-shadow: 0 1px 2px rgba(13,14,18,.05), 0 10px 24px -10px rgba(13,14,18,.18); }
+  .chip i { width: 14px; height: 14px; border-radius: 50%; display: inline-block; }
+</style>
+</head>
+<body>
+  <!-- v15 intro hero. Out of the visor flood (s01b) the rim, now a glass tube, opens into a ring of the three brand
+       arcs around the centre; the white then opens from inside the ring onto the full Flow shot of the bot (its own
+       background and shadow, no cut-out), and the lines come in word by word with the voice. -->
+  <canvas id="gl" class="abs" width="1920" height="1080" style="left:0;top:0"></canvas>
+  <div id="l1" class="abs line"><span class="w wm" data-tail=""></span> <span class="w">just</span> <span class="w">got</span> <span class="w">even</span> <span class="w grad">easier.</span></div>
+  <div id="l2" class="abs line"><span class="w">Meet</span> <span class="w wm" data-tail="AI."></span></div>
+  <div id="cap" class="abs" style="opacity:0">Just tell it what you need.</div>
+  <div id="pill" class="abs" style="opacity:0">
+    <div class="ring"></div>
+    <div class="face"></div><div class="shine"></div>
+    <div class="text"><span id="typed"></span><span class="caret" id="caret"></span><span class="ph" id="ph">Ask Easify AI anything…</span></div>
+    <div id="send" class="abs"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M5 12l7-7 7 7"/></svg></div>
+  </div>
+  <div id="chips"></div>
+  <div id="bot" class="abs" style="opacity:0"><img src="../assets/bot.png"></div>
+  <div id="fade" class="abs" style="inset:0;background:#FBF9F7;opacity:0"></div>
+  <video id="fv" src="../assets/r1-full60.mp4" muted playsinline preload="auto" style="display:none"></video>
+
+<script src="../assets/rim.js"></script>
+<script type="importmap">{ "imports": { "three": "../node_modules/three/build/three.module.js", "three/addons/": "../node_modules/three/examples/jsm/" } }</script>
+<script>window.READY = false</script>
+<script>
+// v18: build "easify" / "easify AI." as one SVG: wordmark paths + "AI." in Poppins Bold, slanted like the wordmark,
+// filled with one gradient that runs across the whole unit (the same stops as .grad).
+window.buildBrand = async function () {
+  const src = await (await fetch('../assets/easify-wordmark.svg')).text()
+  const paths = [...src.matchAll(/<path[^>]*>/g)].map(m => m[0]).join('')
+  const NS = 'http://www.w3.org/2000/svg'
+  for (const [n, el] of [...document.querySelectorAll('.wm')].entries()) {
+    const tail = el.dataset.tail
+    el.innerHTML = `<svg xmlns="${NS}" viewBox="46.2 0 129.4 42"><defs><linearGradient id="bg${n}" gradientUnits="userSpaceOnUse" x1="46.2" y1="0" x2="175.6" y2="0">
+      <stop offset="0" stop-color="#E35A6A"/><stop offset=".45" stop-color="#B07A9B"/><stop offset=".8" stop-color="#6F98C2"/><stop offset="1" stop-color="#D9A93A"/></linearGradient></defs>
+      <g class="paths">${paths}</g>${tail ? `<text class="tail" font-family="Poppins" font-weight="700">${tail}</text>` : ''}</svg>`
+    const svg = el.firstElementChild, g = svg.querySelector('.paths'), bb = g.getBBox()
+    g.querySelectorAll('path').forEach(p => p.setAttribute('fill', tail ? `url(#bg${n})` : '#1F1E1C'))   // v19: plain ink when it is the name alone
+    let x1 = bb.x + bb.width
+    const tx = svg.querySelector('.tail')
+    if (tx) {
+      // v19: "AI." in Poppins ExtraBold Italic (the wordmark's own face), sized by x-height to the wordmark's "e",
+      // tracked like the wordmark, a tight word gap
+      const xe = g.querySelector('path').getBBox(), xh = 33.7 - xe.y
+      const cv = document.createElement('canvas').getContext('2d'); cv.font = '100px PoppinsXBI'
+      const fs = xh / (cv.measureText('x').actualBoundingBoxAscent / 100)
+      tx.setAttribute('font-family', 'PoppinsXBI'); tx.removeAttribute('font-weight')
+      tx.setAttribute('font-size', fs); tx.setAttribute('y', 33.7); tx.setAttribute('letter-spacing', fs * .03)
+      const x0 = x1 + fs * .2
+      tx.dataset.x = x0; tx.setAttribute('x', 0); tx.setAttribute('transform', `translate(${x0} 0)`)
+      x1 = x0 + tx.getComputedTextLength() + 2
+    }
+    const w = x1 - 46.2
+    svg.setAttribute('viewBox', `46.2 0 ${w} 42`)
+    svg.style.height = '92px'; svg.style.width = `${w * 92 / 42}px`
+    const lg = svg.querySelector('linearGradient'); lg.setAttribute('x2', x1)
+    if (tx) {                                         // the text sits in its own (translated) space: shift a copy of the gradient so it continues
+      const X = Number(tx.dataset.x), lt = lg.cloneNode(true); lt.id = `bgt${n}`
+      lt.setAttribute('x1', 46.2 - X); lt.setAttribute('x2', x1 - X); lg.after(lt); tx.setAttribute('fill', `url(#bgt${n})`)
+    }
+  }
+}
+</script>
+<script type="module">
+import { createGlass } from '../lib/glass.js'
+const $ = id => document.getElementById(id)
+const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v))
+const lerp = (a, b, k) => a + (b - a) * k
+const p = (t, a, b) => clamp((t - a) / (b - a))
+const eIO = k => k < .5 ? 4 * k ** 3 : 1 - (-2 * k + 2) ** 3 / 2
+const eO = k => 1 - (1 - k) ** 3
+const sIO = k => (1 - Math.cos(Math.PI * k)) / 2
+const D2R = Math.PI / 180
+
+// ---- layout ----
+// v16: thick brand arcs (old glass-logo thickness) around the bot, a little scattered; code backdrop with the dot
+// grid and the glass bubbles, so it matches the later scenes; the Flow bot (real shadow) blended in softly.
+const C = { x: 960, y: 440 }            // bot + arcs centre
+const VS = .74                          // the Flow shot scale: bot ~400 px wide, clear of the arcs
+const BOT_SRC = { x: 977, y: 535 }      // bot bubble centre in the Flow frame
+const TEXT_TOP = 826
+
+// ---- backdrop: paper + brand glows + dot grid (as lib/glass.js), the Flow bot patch, the white dissolving away ----
+const v = $('fv')
+const bd = document.createElement('canvas'); bd.width = 1920; bd.height = 1080
+const bx = bd.getContext('2d')
+const base = document.createElement('canvas'); base.width = 1920; base.height = 1080
+{ const g = base.getContext('2d')
+  g.fillStyle = '#F7F5F3'; g.fillRect(0, 0, 1920, 1080)
+  const glow = (x, y, r, col, a) => { const rg = g.createRadialGradient(x, y, 0, x, y, r)
+    rg.addColorStop(0, `rgba(${col},${a})`); rg.addColorStop(1, `rgba(${col},0)`); g.fillStyle = rg; g.fillRect(0, 0, 1920, 1080) }
+  glow(260, 180, 760, '227,90,106', .30); glow(1700, 240, 820, '111,152,194', .34)
+  glow(1050, 1080, 760, '242,201,76', .30); glow(960, 420, 520, '255,255,255', .65)
+  g.fillStyle = 'rgba(60,50,70,.16)'
+  for (let y = 12; y < 1080; y += 36) for (let x = 12; x < 1920; x += 36) { g.beginPath(); g.arc(x, y, 1.7, 0, 7); g.fill() } }
+const vt = document.createElement('canvas'); vt.width = 1920; vt.height = 1080
+const vx = vt.getContext('2d')
+const vx0 = C.x - BOT_SRC.x * VS, vy0 = C.y - BOT_SRC.y * VS, vw = 1920 * VS, vh = 1080 * VS
+// v20: the bot lifts off the Flow shot (the patch and its shadow fade as the cut-out takes over) and flies into the pill
+const LIFT = t => eIO(p(t, 5.3, 5.48))              // the Flow patch goes once the cut-out covers it
+const SPRITE = t => eIO(p(t, 5.2, 5.3))
+function drawBackdrop(t) {
+  bx.globalCompositeOperation = 'source-over'; bx.drawImage(base, 0, 0)
+  vx.globalCompositeOperation = 'source-over'; vx.clearRect(0, 0, 1920, 1080)
+  vx.drawImage(v, vx0, vy0, vw, vh)
+  const m = vx.createRadialGradient(C.x, C.y + 25, 245, C.x, C.y + 25, 370)
+  m.addColorStop(0, '#000'); m.addColorStop(1, 'rgba(0,0,0,0)')
+  vx.globalCompositeOperation = 'destination-in'; vx.fillStyle = m; vx.fillRect(0, 0, 1920, 1080)
+  bx.globalAlpha = 1 - LIFT(t); bx.drawImage(vt, 0, 0); bx.globalAlpha = 1
+  // the white clears from the centre first (no hard iris, so the black visor never shows as a dot)
+  const wc = 1 - eIO(p(t, .4, .95)), we = 1 - eIO(p(t, .55, 1.2))
+  if (we > 0) {
+    const g = bx.createRadialGradient(C.x, C.y, 0, C.x, C.y, 1100)
+    g.addColorStop(0, `rgba(251,249,247,${wc})`); g.addColorStop(.35, `rgba(251,249,247,${lerp(wc, we, .5)})`); g.addColorStop(1, `rgba(251,249,247,${we})`)
+    bx.fillStyle = g; bx.fillRect(0, 0, 1920, 1080)
+  }
+}
+
+// ---- the rim → thick arcs swirl ----
+const R = window.RIM, rimAt = d => { const i = clamp(d - R.pts[0][0], 0, R.pts.length - 1), i0 = Math.floor(i), i1 = Math.min(R.pts.length - 1, i0 + 1), f = i - i0
+  return [lerp(R.pts[i0][1], R.pts[i1][1], f), lerp(R.pts[i0][2], R.pts[i1][2], f)] }
+// Rim spans (screen deg, clockwise yellow → blue → red) → arcs in the same order, all turning clockwise; the front part
+// turns most, so the gaps only open (nothing crosses). Big yellow C on the left, blue top-right, red bottom-right.
+const PARTS = [
+  { color: 'yellow', r: [-4, 85], a: [105, 250], c: [-6, 0], R: 305, tube: 50 },
+  { color: 'blue', r: [85, 167], a: [-6, 52], c: [10, 6], R: 292, tube: 44, dive: true },
+  { color: 'red', r: [167, 211], a: [274, 330], c: [8, -6], R: 296, tube: 46 },
+]
+const SC = [5.1, 6.1]                   // after the lines: the arcs scatter outward (hand-off to the next clip)
+function tubes(t) {
+  const eOut = x => 1 - (1 - x) ** 2.2                              // moving from the first frame, settling softly
+  const k = eOut(p(t, .12, .8)), kr = eOut(p(t, .08, .6))     // pull in a touch before turning: stays in frame       // still for the 0.12 s blend from s01b
+  const gap = 6 * eO(p(t, .08, .28))
+  const live = p(t, .7, 1.4), sc = eIO(p(t, SC[0], SC[1])) + 1.15 * eIO(p(t, 5.7, 6.9))   // v20: further out as the pill opens, clear of it
+  return PARTS.map((P, n) => {
+    const r0 = P.r[0] + (P.r[0] > -4 ? gap : 0), r1 = P.r[1] - (P.r[1] < 211 ? gap : 0), pts = []
+    const mid = (P.a[0] + P.a[1]) / 2 * D2R
+    const drift = live * 4 * Math.sin(t * .8 + n * 2.1) + sc * 18     // a slow, uneven float; then a turn as they scatter
+    const bob = live * 6 * Math.sin(t * 1.1 + n * 1.7)
+    const ox = P.c[0] + Math.cos(mid) * sc * 230, oy = P.c[1] + Math.sin(mid) * sc * 230
+    for (let i = 0; i <= 48; i++) {
+      const u = i / 48, d = lerp(r0, r1, u), [rx, ry] = rimAt(d)
+      const rr = Math.hypot(rx - R.cx, ry - R.cy)                     // the rim was traced at angle d around (cx, cy)
+      const ang = lerp(d, lerp(P.a[0], P.a[1], u) + drift, k) * D2R
+      const dv = P.dive ? Math.sin(Math.PI * k) : 0                    // blue tucks inside and behind yellow as they pass
+      const cx = lerp(R.cx, C.x + ox, kr), cy = lerp(R.cy, C.y + oy + bob, kr), rad = lerp(rr, P.R * (1 + sc * .22), kr) * (1 - .42 * dv)
+      pts.push([cx + rad * Math.cos(ang), cy + rad * Math.sin(ang)])
+    }
+    return { color: P.color, pts, r: lerp(R.w / 2, P.tube, kr), rich: lerp(.85, .12, k), z: P.dive ? -1.4 * Math.sin(Math.PI * k) : 0 }
+  })
+}
+
+// ---- words, timed to the voice (L01 at 1.6 s for 2.0 s, L02 at 4.25 s for 1.6 s) ----
+function words(id, t, start, step, out) {
+  ;[...$(id).querySelectorAll('.w')].forEach((w, i) => {
+    const k = eO(p(t, start + i * step, start + i * step + .55))
+    const o = out ? 1 - eIO(p(t, out, out + .4)) : 1
+    w.style.opacity = k * o
+    w.style.filter = `blur(${(1 - k) * 12}px)`
+    w.style.transform = `translateY(${(1 - k) * 34 - (1 - o) * 24}px)`
+  })
+}
+
+// beads kept clear of the text band (y 820–960 px) and of the arcs
+const ROSE = 0xE35A6A, BLUE = 0x6F98C2, YELLOW = 0xF2C94C
+const BEADS = [[-6.2, 2.6, -3, .42, ROSE], [7.3, -3.3, -2, .5, BLUE], [-6.8, -1.6, -1, .3, YELLOW],
+  [5.6, 3.1, -4, .36, YELLOW], [-2.8, 3.6, -6, .26, BLUE], [7.0, 1.0, -5, .3, ROSE]]
+const G = createGlass($('gl'), { backdrop: bd, beads: BEADS })
+const seek = t => new Promise(res => {
+  const target = clamp(t, 0, v.duration - .001)
+  if (Math.abs(v.currentTime - target) < 1e-4) return res()
+  v.addEventListener('seeked', () => res(), { once: true }); v.currentTime = target
+})
+window.DURATION = 13.25
+window.render = async function (t) {
+  if (!window._img) { window._img = 1; await document.fonts.load('40px PoppinsXBI'); await document.fonts.ready; await window.buildBrand() }
+  await seek(.15 + Math.max(0, t - .35))                // the bot's nod lands with the first line
+  drawBackdrop(t); G.refresh()
+  G.draw(t, { x: 0, y: 0, scale: 1, spin: 0, tubes: tubes(t), beadsIn: eO(p(t, .6, 2.2)), wobble: 0 })
+  $('l1').style.top = $('l2').style.top = `${TEXT_TOP}px`
+  words('l1', t, 1.25, .3, 3.3)
+  words('l2', t, 3.45, .3, 5.3)
+  $('l1').style.display = t < 3.75 ? '' : 'none'
+  $('l2').style.display = t > 3.35 ? '' : 'none'
+  $('fade').style.opacity = 0
+  pillPart(t)
+}
+// ---------- v20: ask pill (s02-lights-on.html timings − 0.7 s) ----------
+const BOTI = { cx: 618, cy: 460 }                    // visor centre in bot.png (1200 px canvas)
+const FLOWB = { x: 958.5, y: 438.3, s: .617 }       // the same point/scale on the Flow bot in this scene
+const PILL = { cx: 960, cy: 620, w: 1180, h: 128 }, IN_S = .118
+const eOB = k => { const c = 1.4; return 1 + (c + 1) * (k - 1) ** 3 + c * (k - 1) ** 2 }
+const PROMPTS = [
+  { text: 'Text members about the new savings rate', a: 7.5, b: 8.9, out: 9.8 },
+  { text: 'Get me a local number in Dallas', a: 10.2, b: 11.6, out: 99 },
+]
+const CHIPS = [
+  { label: 'Get a number', c: 'var(--blue)' }, { label: 'Import contacts', c: 'var(--yellow)' },
+  { label: 'Send a campaign', c: 'var(--rose)' }, { label: 'Am I ready to send?', c: 'var(--mauve)' },
+]
+$('chips').innerHTML = CHIPS.map((c, i) => `<div class="abs chip" id="chip${i}" style="opacity:0"><i style="background:${c.c}"></i>${c.label}</div>`).join('')
+let chipX = null
+function pillPart(T) {
+  const t = Math.min(T, 12.8)                         // then hold for the dissolve into s03
+  // bot: from the Flow pose into the left end of the growing pill
+  const pwNow = lerp(PILL.h, PILL.w, eO(p(t, 6.05, 6.95)))
+  const ik = eIO(p(t, 5.4, 6.3)), arc = Math.sin(Math.PI * ik) * -60
+  const x = lerp(FLOWB.x, PILL.cx - pwNow / 2 + 64, ik), y = lerp(FLOWB.y, PILL.cy, ik) + arc, sc = lerp(FLOWB.s, IN_S, ik)
+  const nod = Math.sin(p(t, 6.3, 6.8) * Math.PI) * -4
+  const rot = Math.sin(Math.PI * ik) * -8 + (t > 6.3 ? nod : 0)
+  $('bot').style.opacity = SPRITE(t)
+  $('bot').style.transform = `translate(${x - BOTI.cx * sc}px, ${y + (t > 6.3 ? nod * .4 : 0) - BOTI.cy * sc}px) scale(${sc}) rotate(${rot}deg)`
+  // pill grows from a circle under the landing bot
+  const pw = lerp(PILL.h, PILL.w, eO(p(t, 6.05, 6.95))), pill = $('pill')
+  pill.style.width = `${pw}px`; pill.style.left = `${PILL.cx - pw / 2}px`; pill.style.top = `${PILL.cy - PILL.h / 2}px`
+  pill.style.opacity = eO(p(t, 5.7, 6.1))
+  pill.style.transform = `scale(${lerp(.8, 1, eOB(p(t, 5.7, 6.4)))})`; pill.style.transformOrigin = '50% 50%'
+  pill.querySelector('.ring').style.background = `conic-gradient(from ${t * 70}deg, var(--rose), var(--mauve), var(--blue), var(--yellow), var(--rose))`
+  pill.querySelector('.ring').style.opacity = .55 + .45 * p(t, 7.3, 7.7)
+  pill.querySelector('.text').style.opacity = p(t, 6.6, 7.0)
+  let typed = '', on = PROMPTS.find(q => t >= q.a - .3 && t < q.out + .3)
+  if (on) {
+    typed = on.text.slice(0, Math.round(on.text.length * eIO(p(t, on.a, on.b))))
+    const ok = 1 - eIO(p(t, on.out, on.out + .3))
+    $('typed').style.opacity = ok; $('typed').style.transform = `translateY(${(1 - ok) * -30}px)`
+  }
+  $('typed').textContent = typed; $('typed').style.display = typed ? 'inline-block' : 'none'
+  $('ph').style.display = typed ? 'none' : ''
+  $('caret').style.opacity = (Math.floor(t * 2.2) % 2 === 0 || (on && t < on.b)) ? 1 : 0
+  $('caret').style.display = t > 6.9 ? 'inline-block' : 'none'
+  const send = $('send'), live = !!typed, press = Math.sin(Math.PI * p(t, 12.05, 12.35))
+  send.style.background = live ? 'var(--ink)' : '#EEEBE8'; send.style.color = live ? '#fff' : '#9A9CA6'
+  send.style.transform = `scale(${1 - press * .14})`
+  send.style.boxShadow = live ? `0 0 0 ${press * 18}px rgba(31,30,28,${.18 * press})` : 'none'
+  const ck = eO(p(t, 6.7, 7.4))
+  $('cap').style.top = '410px'; $('cap').style.opacity = ck; $('cap').style.transform = `translateY(${(1 - ck) * 30}px)`
+  if (chipX === null) {
+    const ws = CHIPS.map((_, i) => $('chip' + i).offsetWidth), gap = 20, total = ws.reduce((a, b) => a + b, 0) + gap * (ws.length - 1)
+    let cx = 960 - total / 2; chipX = ws.map(w => { const v = cx; cx += w + gap; return v })
+  }
+  CHIPS.forEach((_, i) => {
+    const el = $('chip' + i), k = eOB(p(t, 7.9 + i * .12, 8.6 + i * .12))
+    el.style.left = `${chipX[i]}px`; el.style.top = `${PILL.cy + 110}px`
+    el.style.opacity = p(t, 7.9 + i * .12, 8.3 + i * .12); el.style.transform = `translateY(${(1 - k) * 30}px)`
+    const hl = (i === 2 && t > 7.5 && t < 9.8) || (i === 0 && t > 10.2)
+    el.style.borderColor = hl ? 'var(--rose)' : 'rgba(255,255,255,.9)'
+  })
+}
+if (v.readyState >= 2) window.READY = true
+else v.addEventListener('loadeddata', () => { window.READY = true }, { once: true })
+</script>
+</body>
+</html>

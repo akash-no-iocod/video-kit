@@ -1,8 +1,8 @@
 {
   "$schema": "https://anthropic.com/claude-code/plugin.schema.json",
   "name": "feature-video",
-  "version": "0.2.0",
-  "description": "Make product tutorial and feature videos with the Remotion video kit at ~/video-kit: script, capture, voiceover, stills and the final MP4.",
+  "version": "0.3.0",
+  "description": "Make videos with the video kit at ~/video-kit: product tutorials and feature videos (Remotion, feature-video skill) and cinematic launch films like the Easify AI video (HTML scenes, Google Flow, music and voice mix; launch-video skill).",
   "author": {
     "name": "noakash",
     "email": "noakash@ymail.com"
